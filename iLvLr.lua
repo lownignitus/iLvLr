@@ -369,7 +369,7 @@ end
 function fetchIlvl(slotName, unit)
 	--print("in fetchIlvl")
 	--print(slotName)
-	local itemLink = GetInventoryItemLink(unit, GetInventorySlotInfo(slotName))
+	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	
 	if itemLink ~= nil then
 		local effectiveILvl, isPreview, baseILvl = C_Item.GetDetailedItemLevelInfo(itemLink)
@@ -382,7 +382,7 @@ end
 
 function fetchDura(slotName)
 	--print("in fetchDura")
-	local slotId, texture = GetInventorySlotInfo(slotName)
+	local slotId, texture = C_PaperDollInfo.GetInventorySlotInfo(slotName)
 	if slotId then
 		local itemDurability, itemMaxDurability = GetInventoryItemDurability(slotId)
 		if itemDurability and itemMaxDurability then
@@ -394,7 +394,7 @@ function fetchDura(slotName)
 end
 
 function fetchSocketCount(slotName)
-	local itemLink = GetInventoryItemLink("player", GetInventorySlotInfo(slotName))
+	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local socketCount = 0
 	
 	local stats = C_Item.GetItemStats(itemLink)
@@ -409,7 +409,7 @@ function fetchSocketCount(slotName)
 end
 
 function fetchGem(slotName)
-	local itemLink      = GetInventoryItemLink("player", GetInventorySlotInfo(slotName))
+	local itemLink      = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local foundGems   = 0
 							
 	local _, itemString, _ = GetItemLinkInfo(itemLink)
@@ -428,7 +428,7 @@ function fetchGem(slotName)
 end
 
 function fetchBaseSocket(slotName)
-	local itemLink    = GetInventoryItemLink("player", GetInventorySlotInfo(slotName))
+	local itemLink    = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	
 	local parsedItemDataTable = {}
 	local foundStart, foundEnd, parsedItemData = string.find(itemLink, "^|c%x+|H(.+)|h%[.*%]")
@@ -473,7 +473,7 @@ function fetchBaseSocket(slotName)
 end
 
 function fetchChant(slotName)
-	local itemLink            = GetInventoryItemLink("player", GetInventorySlotInfo(slotName))
+	local itemLink            = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local parsedItemDataTable = {}
 	local _, itemId, enchantId, jewelId1, jewelId2, jewelId3, jewelId4, suffixId, uniqueId,
     linkLevel, specializationID, reforgeId, unknown1, unknown2 = strsplit(":", itemLink)
@@ -513,7 +513,7 @@ function makeIlvl(frame, slotName)
 		iLvl.text = iLvlText
 	end
 	
-	local itemLink = GetInventoryItemLink("player", GetInventorySlotInfo(slotName))
+	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local iLevel = getIlvlTooltip(itemLink)
 
 	--print("Slot " .. slotName .. ": ilvl :")
@@ -593,8 +593,8 @@ function makeMod(frame, slot)
 	iMod = iModFrames[slot]
 	local iLevel = fetchIlvl(slot, "player")
 	local _, englishClass, _ = UnitClass("player")
-	local specIndex = GetSpecialization()
-	local specID = GetSpecializationInfo(specIndex) 
+	local specIndex = C_SpecializationInfo.GetSpecialization()
+	local specID = C_SpecializationInfo.GetSpecializationInfo(specIndex) 
 	--print("Slot: " .. slot .. ", iLvL: " .. iLevel)
 	if not iMod then
 		iMod = CreateFrame("Frame", nil, frame, "BackdropTemplate")
@@ -642,7 +642,7 @@ function makeMod(frame, slot)
 		end
 	elseif iLevel ~= "" and iLevel > 20 then
 		if slot == "SecondaryHandSlot" and iLevel < 151 then
-			local offHand = GetInventoryItemID("player", GetInventorySlotInfo("SecondaryHandSlot"))
+			local offHand = GetInventoryItemID("player", C_PaperDollInfo.GetInventorySlotInfo("SecondaryHandSlot"))
 			local _, _,itemRarity, _, _, itemClass, itemSubclass, _, _, _, _ = C_Item.GetItemInfo(offHand)
 			if itemClass == "Weapon" or itemRarity == 7 then
 				canEnchant = true
@@ -651,7 +651,7 @@ function makeMod(frame, slot)
 			--print(itemClass)
 			--print(itemSubclass)
 		elseif iLevel > 48 and iLevel < 61 then
-			local mainHand = GetInventoryItemID("player", GetInventorySlotInfo("MainHandSlot"))
+			local mainHand = GetInventoryItemID("player", C_PaperDollInfo.GetInventorySlotInfo("MainHandSlot"))
 			if mainHand ~= nil then
 				local _, _, _, _, _, itemClass, _, _, _, _, _ = C_Item.GetItemInfo(mainHand)
 				local _, englishClass, _ = UnitClass("player")
@@ -675,7 +675,7 @@ function makeMod(frame, slot)
 			end
 		elseif iLevel > 60 and iLevel < 141 then
 			if slot == "SecondaryHandSlot" then
-				local offHand = GetInventoryItemID("player", GetInventorySlotInfo("SecondaryHandSlot"))
+				local offHand = GetInventoryItemID("player", C_PaperDollInfo.GetInventorySlotInfo("SecondaryHandSlot"))
 				-- itemName, itemLink, itemRarity, itemLevel, itemMinLevel, itemType, itemSubType, itemStackCount, itemEquipLoc, itemTexture, itemSellPrice = C_Item.GetItemInfo()
 				local _, _, _, _, _, itemType, _, _, _, _, _ = C_Item.GetItemInfo(offHand)
 				if offHand ~= nil then
