@@ -19,8 +19,6 @@ local frameDB = {CharacterHeadSlot,
 					CharacterBackSlot,
 					CharacterChestSlot,
 					CharacterWristSlot,
-					CharacterShirtSlot,
-					CharacterTabardSlot,
 					CharacterMainHandSlot,
 					CharacterSecondaryHandSlot,
 					CharacterHandsSlot,
@@ -39,8 +37,6 @@ local slotDB = {"HeadSlot",
 					"BackSlot",
 					"ChestSlot",
 					"WristSlot",
-					"ShirtSlot",
-					"TabardSlot",
 					"MainHandSlot",
 					"SecondaryHandSlot",
 					"HandsSlot",
@@ -257,13 +253,9 @@ function iLvLrOnLoad()
 		--print("k: " .. k .. ", v: " .. v)
 		local iLevel = fetchIlvl(v, "player")
 		if iLevel then
-			if v == "ShirtSlot" or v == "TabardSlot" then
-				-- Do Nothing
-			else
-				makeIlvl(frameDB[k], v)
-				makeDurability(frameDB[k], v)
-				makeMod(frameDB[k], v)
-			end
+			makeIlvl(frameDB[k], v)
+			makeDurability(frameDB[k], v)
+			makeMod(frameDB[k], v)
 		end
 	end
 end
@@ -273,13 +265,9 @@ function iLvLrOnItemUpdate()
 	for k ,v in pairs(slotDB) do
 		local iLevel = fetchIlvl(v, "player")
 		if iLevel then
-			if v == "ShirtSlot" or v == "TabardSlot" then
-				-- Do Nothing
-			else
-				makeIlvl(frameDB[k], v)
-				makeDurability(frameDB[k], v)
-				makeMod(frameDB[k], v)
-			end
+			makeIlvl(frameDB[k], v)
+			makeDurability(frameDB[k], v)
+			makeMod(frameDB[k], v)
 		else
 			if iLvlFrames[v] then
 				iLvlFrames[v]:Hide()
@@ -312,11 +300,7 @@ function iLvLrOnModUpdate()
 	for k ,v in pairs(slotDB) do
 		local iLevel = fetchIlvl(v, "player")
 		if iLevel then
-			if v == "ShirtSlot" or v == "TabardSlot" then
-				-- Do Nothing
-			else
-				makeMod(frameDB[k], v)
-			end
+			makeMod(frameDB[k], v)
 		else
 			if iModFrames[v] then
 				iModFrames[v]:Hide()
