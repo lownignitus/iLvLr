@@ -395,35 +395,21 @@ end
 
 function fetchSocketCount(slotName)
 	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
-	local socketCount = 0
-	
-	local stats = C_Item.GetItemStats(itemLink)
 
-	socketCount = (stats["EMPTY_SOCKET_RED"] or 0) +
-					(stats["EMPTY_SOCKET_YELLOW"] or 0) +
-					(stats["EMPTY_SOCKET_BLUE"] or 0) +
-					(stats["EMPTY_SOCKET_META"] or 0) +
-					(stats["EMPTY_SOCKET_PRISMATIC"] or 0)
-
-	return socketCount
+	return C_Item.GetItemNumSockets(itemLink)
 end
 
 function fetchGem(slotName)
-	local itemLink      = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
-	local foundGems   = 0
-							
-	local _, itemString, _ = GetItemLinkInfo(itemLink)
-	local ids = SplitString(":", itemString)
-	local gem1 = SplitValue(ids[3])
-	local gem2 = SplitValue(ids[4])
-	local gem3 = SplitValue(ids[5])
-	local gem4 = SplitValue(ids[6])
+	local itemLink  = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
+	local foundGems = 0
 
-	if gem1 > 0 then foundGems = foundGems + 1 end
-	if gem2 > 0 then foundGems = foundGems + 1 end
-	if gem3 > 0 then foundGems = foundGems + 1 end
-	if gem4 > 0 then foundGems = foundGems + 1 end
-	
+	for i = 1, C_Item.GetItemNumSockets(itemLink) do
+		local gemID = C_Item.GetItemGemID(itemLink, i)
+		if gemID and gemID > 0 then
+			foundGems = foundGems + 1
+		end
+	end
+
 	return foundGems
 end
 
