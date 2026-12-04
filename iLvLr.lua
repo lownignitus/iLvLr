@@ -510,7 +510,7 @@ function makeDurability(frame, slot)
 			if itemDurabilityPercentage > 25 then
 				iDura.text:SetFormattedText("|cff00ff00%i%%|r", itemDurabilityPercentage)
 				elseif itemDurabilityPercentage > 0 and itemDurabilityPercentage <= 25 then
-				iDura.text:SetFormattedText("|cff00ffff%i%%|r", itemDurabilityPercentage)
+				iDura.text:SetFormattedText("|cffffff00%i%%|r", itemDurabilityPercentage)
 			elseif itemDurabilityPercentage == 0 then
 				iDura.text:SetFormattedText("|cffff0000%i%%|r", itemDurabilityPercentage)
 			end
