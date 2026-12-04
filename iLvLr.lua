@@ -519,9 +519,11 @@ function makeDurability(frame, slot)
 		end
 	end
 	
-    if iDuraState == true then
-    	iDura:Show()
-    end
+	if iDuraState == true then
+		iDura:Show()
+	else
+		iDura:Hide()
+	end
 end
 
 function makeMod(frame, slot)
