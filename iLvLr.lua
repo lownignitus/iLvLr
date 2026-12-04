@@ -413,51 +413,6 @@ function fetchGem(slotName)
 	return foundGems
 end
 
-function fetchBaseSocket(slotName)
-	local itemLink    = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
-	
-	local parsedItemDataTable = {}
-	local foundStart, foundEnd, parsedItemData = string.find(itemLink, "^|c%x+|H(.+)|h%[.*%]")
-	
-	for v in string.gmatch(parsedItemData, "[^:]+") do
-		tinsert(parsedItemDataTable, v)
-	end
-	
-	local baseItem = "|Hitem:" .. parsedItemDataTable[2] .. ":0"
-	local itemName, itemLink, itemQuality, itemLevel, itemReqLevel, itemClass, itemSubclass, itemMaxStack, itemEquipSlot, itemTexture, itemVendorPrice = C_Item.GetItemInfo(baseItem)
-	local baseSocketCount = 0
-	for i = 1, 4 do
-		if  _G["iLvLrScannerTexture" .. i]  then
-	 		_G["iLvLrScannerTexture" .. i]:SetTexture("")
-	 	end
-	end
-	
-	if not iLvLrScanner then CreateFrame("GameToolTip", "iLvLrScanner", UIParent, "GameTooltipTemplate") end
-	local ttScanner = iLvLrScanner
-	
-	ttScanner:SetOwner(iLvLrFrame, "ANCHOR_NONE")
-	ttScanner:ClearLines()
-	if itemLink == nil or itemLink == "" or itemLink == "0" then
-		print("Hyperlink has not loaded fully yet.")
-	else
-		ttScanner:SetHyperlink(itemLink)
-		if ttScanner == nil then
-			print("Hyperlink has not loaded fully yet.")
-		end
-	end
-	
-	for i = 1, 4 do
-		local texture = _G["iLvLrScannerTexture" .. i]:GetTexture()
-		if texture then
-			baseSocketCount = baseSocketCount + 1
-		end
-	end
-		
-	ttScanner:Hide()
-	
-	return baseSocketCount
-end
-
 function fetchChant(slotName)
 	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local _, linkOptions = LinkUtil.ExtractLink(itemLink)
@@ -607,21 +562,10 @@ function makeMod(frame, slot)
 	missingSpecial = 0
 	
 	if iLevel  ~= "" and iLevel <= 50 then
-		if slot == "WaistSlot" then
-			canEnchant = true
-
-			local baseSockets = fetchBaseSocket(slot)
-			if (baseSockets - numSockets) == -1 then
-				isEnchanted = 1
-			else
-				isEnchanted = 0
-			end
-		else
-			for k ,v in pairs(isEnchantable) do
-				if v == slot then
-					canEnchant = true
-					isEnchanted = fetchChant(slot)
-				end
+		for k ,v in pairs(isEnchantable) do
+			if v == slot then
+				canEnchant = true
+				isEnchanted = fetchChant(slot)
 			end
 		end
 	elseif iLevel ~= "" and iLevel > 20 then
