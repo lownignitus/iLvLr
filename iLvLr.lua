@@ -212,7 +212,10 @@ end
 --Thanks to John454ss for code help
 function iLvLrOnEvent(self, event, what)
 	if event == "ADDON_LOADED" then
-		iLvLrVariableCheck()
+		if what == ADDON_NAME then
+			iLvLrFrame:UnregisterEvent("ADDON_LOADED")
+			iLvLrVariableCheck()
+		end
 	elseif event == "ACTIVE_TALENT_GROUP_CHANGED" then
 --		print("Talent Change.")
 		mainSave = 0
