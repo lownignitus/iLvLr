@@ -496,6 +496,7 @@ function makeDurability(frame, slot)
 		isValid = iDuraText:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
 		iDuraText:SetPoint("CENTER", iDura, "CENTER", 0, 0)
 		iDura.text = iDuraText
+		iDuraFrames[slot] = iDura
 		itemDurability, itemMaxDurability = fetchDura(slot, "player")
 	else
 		itemDurability, itemMaxDurability = fetchDura(slot, "player")
@@ -516,7 +517,6 @@ function makeDurability(frame, slot)
 		else
 			iDura.text:SetFormattedText("")
 		end
-		iDuraFrames[slot] = iDura
 	end
 	
     if iDuraState == true then
