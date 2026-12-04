@@ -459,16 +459,14 @@ function fetchBaseSocket(slotName)
 end
 
 function fetchChant(slotName)
-	local itemLink            = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
-	local parsedItemDataTable = {}
-	local _, itemId, enchantId, jewelId1, jewelId2, jewelId3, jewelId4, suffixId, uniqueId,
-    linkLevel, specializationID, reforgeId, unknown1, unknown2 = strsplit(":", itemLink)
---[[    print(itemId .. ", " .. enchantId .. ", " .. jewelId1 .. ", " .. jewelId2 .. ", " .. jewelId3 .. ", " .. jewelId4 .. ", " .. suffixId .. ", " .. uniqueId .. ", " .. 
-    linkLevel .. ", " .. specializationID .. ", " .. reforgeId .. ", " .. unknown1 .. ", " .. unknown2)]]
-	if enchantId == "" then
-			return 0
-		else
-			return enchantId
+	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
+	local _, linkOptions = LinkUtil.ExtractLink(itemLink)
+	local _, enchantId = strsplit(":", linkOptions)
+
+	if enchantId == nil or enchantId == "" then
+		return 0
+	else
+		return enchantId
 	end
 end
 
