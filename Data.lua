@@ -4,41 +4,27 @@
 
 local addonName, ns = ...
 
-ns.frameDB = {CharacterHeadSlot,
-					CharacterNeckSlot,
-					CharacterShoulderSlot,
-					CharacterBackSlot,
-					CharacterChestSlot,
-					CharacterWristSlot,
-					CharacterMainHandSlot,
-					CharacterSecondaryHandSlot,
-					CharacterHandsSlot,
-					CharacterWaistSlot,
-					CharacterLegsSlot,
-					CharacterFeetSlot,
-					CharacterFinger0Slot,
-					CharacterFinger1Slot,
-					CharacterTrinket0Slot,
-					CharacterTrinket1Slot
-				}
-
-ns.slotDB = {"HeadSlot",
-					"NeckSlot",
-					"ShoulderSlot",
-					"BackSlot",
-					"ChestSlot",
-					"WristSlot",
-					"MainHandSlot",
-					"SecondaryHandSlot",
-					"HandsSlot",
-					"WaistSlot",
-					"LegsSlot",
-					"FeetSlot",
-					"Finger0Slot",
-					"Finger1Slot",
-					"Trinket0Slot",
-					"Trinket1Slot"
-				}
+-- Equipped slots iLvLr draws on, in the order they are drawn. Each entry
+-- holds the slot name (for the item APIs), the character pane button it is
+-- drawn on, and which side of the pane that button sits on (for anchoring).
+ns.slots = {
+	{ name = "HeadSlot",          button = CharacterHeadSlot,          side = "left" },
+	{ name = "NeckSlot",          button = CharacterNeckSlot,          side = "left" },
+	{ name = "ShoulderSlot",      button = CharacterShoulderSlot,      side = "left" },
+	{ name = "BackSlot",          button = CharacterBackSlot,          side = "left" },
+	{ name = "ChestSlot",         button = CharacterChestSlot,         side = "left" },
+	{ name = "WristSlot",         button = CharacterWristSlot,         side = "left" },
+	{ name = "MainHandSlot",      button = CharacterMainHandSlot,      side = "bottom" },
+	{ name = "SecondaryHandSlot", button = CharacterSecondaryHandSlot, side = "bottom" },
+	{ name = "HandsSlot",         button = CharacterHandsSlot,         side = "right" },
+	{ name = "WaistSlot",         button = CharacterWaistSlot,         side = "right" },
+	{ name = "LegsSlot",          button = CharacterLegsSlot,          side = "right" },
+	{ name = "FeetSlot",          button = CharacterFeetSlot,          side = "right" },
+	{ name = "Finger0Slot",       button = CharacterFinger0Slot,       side = "right" },
+	{ name = "Finger1Slot",       button = CharacterFinger1Slot,       side = "right" },
+	{ name = "Trinket0Slot",      button = CharacterTrinket0Slot,      side = "right" },
+	{ name = "Trinket1Slot",      button = CharacterTrinket1Slot,      side = "right" },
+}
 
 ns.isEnchantable = {"ShoulderSlot",
 					"BackSlot",

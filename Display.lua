@@ -12,27 +12,42 @@ local iLvlFrames   = {}
 local iDuraFrames  = {}
 local iModFrames   = {}
 
+-- Where each marker sits relative to its slot button, by side of the pane:
+-- the anchor point, then x and y offsets for left, right and bottom slots.
+local anchors = {
+	ilvl = { point = "CENTER", left = { 38, -1 }, right = { -38, -1 }, bottom = { 0, 41 } },
+	dura = { point = "BOTTOM", left = { 38,  0 }, right = { -38,  0 }, bottom = { 0, 42 } },
+	mod  = { point = "TOP",    left = { 38, -3 }, right = { -38, -3 }, bottom = { 0, 39 } },
+}
+
+local function placeMarker(marker, kind, frame, side)
+	local a = anchors[kind]
+	marker:SetPoint(a.point, frame, a.point, a[side][1], a[side][2])
+end
+
 function ns.iLvLrOnLoad()
 	--print("in OnLoad")
-	for k ,v in pairs(ns.slotDB) do
+	for _, slot in ipairs(ns.slots) do
+		local v = slot.name
 		--print("k: " .. k .. ", v: " .. v)
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			ns.makeIlvl(ns.frameDB[k], v)
-			ns.makeDurability(ns.frameDB[k], v)
-			ns.makeMod(ns.frameDB[k], v)
+			ns.makeIlvl(slot.button, v, slot.side)
+			ns.makeDurability(slot.button, v, slot.side)
+			ns.makeMod(slot.button, v, slot.side)
 		end
 	end
 end
 
 function ns.iLvLrOnItemUpdate()
 	--print("in OnItemUpdate")
-	for k ,v in pairs(ns.slotDB) do
+	for _, slot in ipairs(ns.slots) do
+		local v = slot.name
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			ns.makeIlvl(ns.frameDB[k], v)
-			ns.makeDurability(ns.frameDB[k], v)
-			ns.makeMod(ns.frameDB[k], v)
+			ns.makeIlvl(slot.button, v, slot.side)
+			ns.makeDurability(slot.button, v, slot.side)
+			ns.makeMod(slot.button, v, slot.side)
 		else
 			if iLvlFrames[v] then
 				iLvlFrames[v]:Hide()
@@ -49,10 +64,11 @@ end
 
 function ns.iLvLrOnDuraUpdate()
 	--print("in OnDuraUpdate")
-	for k ,v in pairs(ns.slotDB) do
+	for _, slot in ipairs(ns.slots) do
+		local v = slot.name
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			ns.makeDurability(ns.frameDB[k], v)
+			ns.makeDurability(slot.button, v, slot.side)
 		else
 			if iDuraFrames[v] then
 				iDuraFrames[v]:Hide()
@@ -62,10 +78,11 @@ function ns.iLvLrOnDuraUpdate()
 end
 
 function ns.iLvLrOnModUpdate()
-	for k ,v in pairs(ns.slotDB) do
+	for _, slot in ipairs(ns.slots) do
+		local v = slot.name
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			ns.makeMod(ns.frameDB[k], v)
+			ns.makeMod(slot.button, v, slot.side)
 		else
 			if iModFrames[v] then
 				iModFrames[v]:Hide()
@@ -74,7 +91,7 @@ function ns.iLvLrOnModUpdate()
 	end
 end
 
-function ns.makeIlvl(frame, slotName)
+function ns.makeIlvl(frame, slotName, side)
 	--print("in makeText")
 	-- Use the same average the character pane shows (PaperDollFrame.lua):
 	-- the equipped average, raised to any minimum item level, rounded down.
@@ -86,13 +103,7 @@ function ns.makeIlvl(frame, slotName)
 	--print("Slot: " .. slotName .. ", iLevel: " .. iLevel)
 	if not iLvl then
 		iLvl = CreateFrame("Frame", nil, frame, "BackdropTemplate")
-		if frame == CharacterHeadSlot or frame == CharacterNeckSlot or frame == CharacterShoulderSlot or frame == CharacterBackSlot or frame == CharacterChestSlot or frame == CharacterWristSlot or frame == CharacterShirtSlot or frame == CharacterTabardSlot then
-			iLvl:SetPoint("CENTER", frame, "CENTER", 38, -1)
-		elseif frame == CharacterHandsSlot or frame == CharacterWaistSlot or frame == CharacterLegsSlot or frame == CharacterFeetSlot or frame == CharacterFinger0Slot or frame == CharacterFinger1Slot or frame == CharacterTrinket0Slot or frame == CharacterTrinket1Slot then
-			iLvl:SetPoint("CENTER", frame, "CENTER", -38, -1)
-		elseif frame == CharacterMainHandSlot or frame == CharacterSecondaryHandSlot then
-			iLvl:SetPoint("CENTER", frame, "CENTER", 0, 41)
-		end
+		placeMarker(iLvl, "ilvl", frame, side)
 		
 		iLvl:SetSize(10,10)
 		iLvl:SetBackdrop({bgFile = nil, edgeFile = nil, tile = false, tileSize = 32, edgeSize = 0, insets = {left = 0, right = 0, top = 0, bottom = 0}})
@@ -126,19 +137,13 @@ function ns.makeIlvl(frame, slotName)
 	iLvl:Show()
 end
 
-function ns.makeDurability(frame, slot)
+function ns.makeDurability(frame, slot, side)
 	--print("in makeDurability")
 	local iDura = iDuraFrames[slot]
 	if not iDura then
 		iDura = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		
-		if frame == CharacterHeadSlot or frame == CharacterNeckSlot or frame == CharacterShoulderSlot or frame == CharacterBackSlot or frame == CharacterChestSlot or frame == CharacterWristSlot or frame == CharacterShirtSlot or frame == CharacterTabardSlot then
-				iDura:SetPoint("BOTTOM", frame, "BOTTOM", 38, 0)
-			elseif frame == CharacterHandsSlot or frame == CharacterWaistSlot or frame == CharacterLegsSlot or frame == CharacterFeetSlot or frame == CharacterFinger0Slot or frame == CharacterFinger1Slot or frame == CharacterTrinket0Slot or frame == CharacterTrinket1Slot then
-				iDura:SetPoint("BOTTOM", frame, "BOTTOM", -38, 0)
-			elseif frame == CharacterMainHandSlot or frame == CharacterSecondaryHandSlot then
-				iDura:SetPoint("BOTTOM", frame, "BOTTOM", 0, 42)
-			end
+		placeMarker(iDura, "dura", frame, side)
 		
 		iDura:SetSize(10,10)
 		iDura:SetBackdrop({bgFile = nil, edgeFile = nil, tile = false, tileSize = 32, edgeSize = 0, insets = {left = 0, right = 0, top = 0, bottom = 0}})
@@ -177,7 +182,7 @@ function ns.makeDurability(frame, slot)
 	end
 end
 
-function ns.makeMod(frame, slot)
+function ns.makeMod(frame, slot, side)
 	--print("in makeMod")
 	local foundGems, numSockets, isEnchanted, canEnchant
 	local iMod   = {}
@@ -187,13 +192,7 @@ function ns.makeMod(frame, slot)
 	if not iMod then
 		iMod = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		
-		if frame == CharacterHeadSlot or frame == CharacterNeckSlot or frame == CharacterShoulderSlot or frame == CharacterBackSlot or frame == CharacterChestSlot or frame == CharacterWristSlot or frame == CharacterShirtSlot or frame == CharacterTabardSlot then
-				iMod:SetPoint("TOP", frame, "TOP", 38, -3)
-			elseif frame == CharacterHandsSlot or frame == CharacterWaistSlot or frame == CharacterLegsSlot or frame == CharacterFeetSlot or frame == CharacterFinger0Slot or frame == CharacterFinger1Slot or frame == CharacterTrinket0Slot or frame == CharacterTrinket1Slot then
-				iMod:SetPoint("TOP", frame, "TOP", -38, -3)
-			elseif frame == CharacterMainHandSlot or frame == CharacterSecondaryHandSlot then
-				iMod:SetPoint("TOP", frame, "TOP", 0, 39)
-			end
+		placeMarker(iMod, "mod", frame, side)
 
 		iMod:SetSize(10,10)
 		iMod:SetBackdrop({bgFile = nil, edgeFile = nil, tile = false, tileSize = 32, edgeSize = 0, insets = {left = 0, right = 0, top = 0, bottom = 0}})
