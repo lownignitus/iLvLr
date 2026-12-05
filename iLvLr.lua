@@ -256,7 +256,7 @@ function iLvLrOnLoad()
 	--print("in OnLoad")
 	for k ,v in pairs(slotDB) do
 		--print("k: " .. k .. ", v: " .. v)
-		local iLevel = fetchIlvl(v, "player")
+		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
 			makeIlvl(frameDB[k], v)
 			makeDurability(frameDB[k], v)
@@ -268,7 +268,7 @@ end
 function iLvLrOnItemUpdate()
 	--print("in OnItemUpdate")
 	for k ,v in pairs(slotDB) do
-		local iLevel = fetchIlvl(v, "player")
+		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
 			makeIlvl(frameDB[k], v)
 			makeDurability(frameDB[k], v)
@@ -290,7 +290,7 @@ end
 function iLvLrOnDuraUpdate()
 	--print("in OnDuraUpdate")
 	for k ,v in pairs(slotDB) do
-		local iLevel = fetchIlvl(v, "player")
+		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
 			makeDurability(frameDB[k], v)
 		else
@@ -303,7 +303,7 @@ end
 
 function iLvLrOnModUpdate()
 	for k ,v in pairs(slotDB) do
-		local iLevel = fetchIlvl(v, "player")
+		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
 			makeMod(frameDB[k], v)
 		else
@@ -314,28 +314,7 @@ function iLvLrOnModUpdate()
 	end
 end
 
-function GetItemLinkInfo(link)
-	local itemColor, itemString, itemName
-	if ( link ) then
-		itemColor, itemString, itemName = link:match("(|c%x+)|Hitem:([-%d:%a]+)|h%[(.-)%]|h|r");
-	end
-	return itemName, itemString, itemColor
-end
-
-function SplitString(seperator, value)
-	local list = {}
-	gsub(value..seperator, "([^"..seperator.."]*)"..seperator, function(v) table.insert(list, v) end);
-	return list
-end
-
-function SplitValue(value)
-	if ( value == "" ) then
-		value = "0"
-	end
-	return tonumber(value)
-end
-
-function getIlvlTooltip(itemLink)
+function ns.getIlvlTooltip(itemLink)
 	--print("In getIlvlToolyip")
 	if itemLink ~= nil then
 		local effectiveILvl, isPreview, baseILvl = C_Item.GetDetailedItemLevelInfo(itemLink)
@@ -345,7 +324,7 @@ function getIlvlTooltip(itemLink)
 	return ""
 end
 
-function fetchProfs()
+function ns.fetchProfs()
 	local prof1, prof2 = GetProfessions()
 	local profs = {prof1, prof2}
 	local profIDs = {}
@@ -358,7 +337,7 @@ function fetchProfs()
 	return profIDs
 end
 
-function fetchIlvl(slotName, unit)
+function ns.fetchIlvl(slotName, unit)
 	--print("in fetchIlvl")
 	--print(slotName)
 	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
@@ -372,7 +351,7 @@ function fetchIlvl(slotName, unit)
 	return nil
 end
 
-function fetchDura(slotName)
+function ns.fetchDura(slotName)
 	--print("in fetchDura")
 	local slotId, texture = C_PaperDollInfo.GetInventorySlotInfo(slotName)
 	if slotId then
@@ -385,13 +364,13 @@ function fetchDura(slotName)
 	end
 end
 
-function fetchSocketCount(slotName)
+function ns.fetchSocketCount(slotName)
 	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 
 	return C_Item.GetItemNumSockets(itemLink)
 end
 
-function fetchGem(slotName)
+function ns.fetchGem(slotName)
 	local itemLink  = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local foundGems = 0
 
@@ -405,7 +384,7 @@ function fetchGem(slotName)
 	return foundGems
 end
 
-function fetchChant(slotName)
+function ns.fetchChant(slotName)
 	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local _, linkOptions = LinkUtil.ExtractLink(itemLink)
 	local _, enchantId = strsplit(":", linkOptions)
@@ -448,7 +427,7 @@ function makeIlvl(frame, slotName)
 	end
 	
 	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
-	local iLevel = getIlvlTooltip(itemLink)
+	local iLevel = ns.getIlvlTooltip(itemLink)
 
 	--print("Slot " .. slotName .. ": ilvl :")
 	--print(iLevel)
@@ -492,9 +471,9 @@ function makeDurability(frame, slot)
 		iDuraText:SetPoint("CENTER", iDura, "CENTER", 0, 0)
 		iDura.text = iDuraText
 		iDuraFrames[slot] = iDura
-		itemDurability, itemMaxDurability = fetchDura(slot, "player")
+		itemDurability, itemMaxDurability = ns.fetchDura(slot, "player")
 	else
-		itemDurability, itemMaxDurability = fetchDura(slot, "player")
+		itemDurability, itemMaxDurability = ns.fetchDura(slot, "player")
 	end
 	
 	if itemDurability == -1 and itemMaxDurability == -1 then
@@ -523,11 +502,11 @@ end
 
 function makeMod(frame, slot)
 	--print("in makeMod")
-	local profIDs = fetchProfs() -- 164 Blacksmith, 333 Enchanting, 202 Engineer, 182 Herbalism, 186 Mining, 393 Skining, 197 Tailoring
+	local profIDs = ns.fetchProfs() -- 164 Blacksmith, 333 Enchanting, 202 Engineer, 182 Herbalism, 186 Mining, 393 Skining, 197 Tailoring
 	local foundGems, numSockets, isEnchanted, canEnchant
 	local iMod   = {}
 	iMod = iModFrames[slot]
-	local iLevel = fetchIlvl(slot, "player")
+	local iLevel = ns.fetchIlvl(slot, "player")
 	local _, englishClass, _ = UnitClass("player")
 	local specIndex = C_SpecializationInfo.GetSpecialization()
 	local specID = C_SpecializationInfo.GetSpecializationInfo(specIndex) 
@@ -553,8 +532,8 @@ function makeMod(frame, slot)
 		iMod.text      = iModText
 	end	
 
-	foundGems = fetchGem(slot)
-	numSockets = fetchSocketCount(slot)
+	foundGems = ns.fetchGem(slot)
+	numSockets = ns.fetchSocketCount(slot)
 	canEnchant = false
 	missingSpecial = 0
 	
@@ -562,7 +541,7 @@ function makeMod(frame, slot)
 		for k ,v in pairs(isEnchantable) do
 			if v == slot then
 				canEnchant = true
-				isEnchanted = fetchChant(slot)
+				isEnchanted = ns.fetchChant(slot)
 			end
 		end
 	elseif iLevel ~= "" and iLevel > 20 then
@@ -571,7 +550,7 @@ function makeMod(frame, slot)
 			local _, _,itemRarity, _, _, itemClass, itemSubclass, _, _, _, _ = C_Item.GetItemInfo(offHand)
 			if itemClass == "Weapon" or itemRarity == 7 then
 				canEnchant = true
-				isEnchanted = fetchChant(slot)
+				isEnchanted = ns.fetchChant(slot)
 			end
 			--print(itemClass)
 			--print(itemSubclass)
@@ -584,7 +563,7 @@ function makeMod(frame, slot)
 					if itemClass == "Weapon" then
 						if englishClass == "DEATHKNIGHT" then
 							canEnchant = true
-							isEnchanted = fetchChant(slot)
+							isEnchanted = ns.fetchChant(slot)
 						end
 					else
 						canEnchant = false
@@ -593,7 +572,7 @@ function makeMod(frame, slot)
 					for k ,v in pairs(isEnchantableWoD) do
 						if v == slot then
 							canEnchant = true
-							isEnchanted = fetchChant(slot)
+							isEnchanted = ns.fetchChant(slot)
 						end
 					end
 				end
@@ -606,7 +585,7 @@ function makeMod(frame, slot)
 				if offHand ~= nil then
 					if itemType == "Weapon" then
 						canEnchant = true
-						isEnchanted = fetchChant(slot)
+						isEnchanted = ns.fetchChant(slot)
 					else
 						canEnchant = false
 					end
@@ -615,28 +594,28 @@ function makeMod(frame, slot)
 				for k, v in pairs(profIDs) do
 					if v == 333 then
 						canEnchant = true
-						isEnchanted = fetchChant(slot)
+						isEnchanted = ns.fetchChant(slot)
 					end
 				end
 			elseif slot == "WaistSlot" then
 				for k, v in pairs(profIDs) do
 					if v == 202 then
 						canEnchant = true
-						isEnchanted = fetchChant(slot)
+						isEnchanted = ns.fetchChant(slot)
 					end
 				end
 			elseif slot == "BackSlot" then
 				for k, v in pairs(profIDs) do
 					if v == 197 then
 						canEnchant = true
-						isEnchanted = fetchChant(slot)
+						isEnchanted = ns.fetchChant(slot)
 					end
 				end
 			else
 				for k ,v in pairs(isEnchantableBfA) do
 					if v == slot then
 						canEnchant = true
-						isEnchanted = fetchChant(slot)
+						isEnchanted = ns.fetchChant(slot)
 					end
 				end
 			end
@@ -645,26 +624,26 @@ function makeMod(frame, slot)
 				for k,v in pairs(dualWield) do
 					if v == specID then
 						canEnchant = true
-						isEnchanted = fetchChant(slot)
+						isEnchanted = ns.fetchChant(slot)
 					end
 				end
 			elseif slot == "HandsSlot" then				
 				canEnchant = false
 				if englishClass == "DEATHKNIGHT" or englishClass == "WARRIOR" or englishClass == "PALADIN" then
 					canEnchant = true
-					isEnchanted = fetchChant(slot)
+					isEnchanted = ns.fetchChant(slot)
 				end
 				for k,v in pairs(profIDs) do
 					if v == 182 or v == 186 or v == 393 then --182 Herbalism, 186 Mining, 393 Skining
 						canEnchant = true
-						isEnchanted = fetchChant(slot)
+						isEnchanted = ns.fetchChant(slot)
 					end
 				end
 			else
 				for k,v in pairs(isEnchantableSL) do
 					if v == slot then
 						canEnchant = true
-						isEnchanted = fetchChant(slot)
+						isEnchanted = ns.fetchChant(slot)
 					end
 				end
 			end
@@ -672,7 +651,7 @@ function makeMod(frame, slot)
 			for k ,v in pairs(isEnchantable) do
 				if v == slot then
 					canEnchant = true
-					isEnchanted = fetchChant(slot)
+					isEnchanted = ns.fetchChant(slot)
 				end
 			end
 		end
