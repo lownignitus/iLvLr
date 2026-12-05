@@ -113,7 +113,7 @@ iLvLrReportFrame.text:SetAllPoints()
 iLvLrReportFrame.text:SetTextHeight(13)
 iLvLrReportFrame:SetAlpha(1)
 
-function iLvLrVariableCheck()
+function ns.iLvLrVariableCheck()
 	if iDuraState == nil then
 		iDuraState = true
 	elseif iDuraState == "enabled" or iDuraState == "disabled" then
@@ -127,7 +127,7 @@ function iLvLrVariableCheck()
 	end
 
 	if iDuraState == false then
-		iDuraToggle(iDuraState)
+		ns.iDuraToggle(iDuraState)
 	end
 
 	-- Migrate the old spelling. iColourState stays listed in the TOC so its
@@ -168,15 +168,15 @@ ns.f:SetScript("OnShow", function(self)
 	ns.iLvLrOnLoad()
 end)
 				
-function iLvLrMain()
-	iLvLrFrame = CreateFrame("Frame", "iLvLrFrame", UIParent)
-	iLvLrFrame:RegisterEvent("ADDON_LOADED")
-	iLvLrFrame:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
-	iLvLrFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-	iLvLrFrame:RegisterEvent("SOCKET_INFO_UPDATE")
-	iLvLrFrame:RegisterEvent("ITEM_UPGRADE_MASTER_UPDATE")
-	iLvLrFrame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
-	iLvLrFrame:SetScript("OnEvent", iLvLrOnEvent)
+function ns.iLvLrMain()
+	ns.eventFrame = CreateFrame("Frame")
+	ns.eventFrame:RegisterEvent("ADDON_LOADED")
+	ns.eventFrame:RegisterEvent("UPDATE_INVENTORY_DURABILITY")
+	ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+	ns.eventFrame:RegisterEvent("SOCKET_INFO_UPDATE")
+	ns.eventFrame:RegisterEvent("ITEM_UPGRADE_MASTER_UPDATE")
+	ns.eventFrame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
+	ns.eventFrame:SetScript("OnEvent", ns.iLvLrOnEvent)
 end
 
 function SlashCmdList.ILVLR(msg)
@@ -184,11 +184,11 @@ function SlashCmdList.ILVLR(msg)
 	if msg == "durability" then
 		if iDuraState == true then
 			iDuraState = false
-			iDuraToggle(iDuraState)
+			ns.iDuraToggle(iDuraState)
 			print("Durability turned |cffff0000off|r!")
 		elseif iDuraState == false then
 			iDuraState = true
-			iDuraToggle(iDuraState)
+			ns.iDuraToggle(iDuraState)
 			print("Durability turned |cff00ff00on|r!")
 		end
 	elseif msg == "color" or msg == "colour" then -- "colour" kept for existing users
@@ -211,11 +211,11 @@ function SlashCmdList.ILVLR(msg)
 end
 
 --Thanks to John454ss for code help
-function iLvLrOnEvent(self, event, what)
+function ns.iLvLrOnEvent(self, event, what)
 	if event == "ADDON_LOADED" then
 		if what == addonName then
-			iLvLrFrame:UnregisterEvent("ADDON_LOADED")
-			iLvLrVariableCheck()
+			ns.eventFrame:UnregisterEvent("ADDON_LOADED")
+			ns.iLvLrVariableCheck()
 		end
 	elseif event == "ACTIVE_TALENT_GROUP_CHANGED" then
 --		print("Talent Change.")
@@ -223,25 +223,25 @@ function iLvLrOnEvent(self, event, what)
 		offSave  = 0
 --		print("Saves cleared.")
 	elseif event == "PLAYER_EQUIPMENT_CHANGED" then
-		iLvLrFrame:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED")
-		iLvLrFrame:RegisterEvent("BAG_UPDATE_DELAYED")
+		ns.eventFrame:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED")
+		ns.eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
 	elseif event == "BAG_UPDATE_DELAYED" then
-		iLvLrFrame:UnregisterEvent("BAG_UPDATE_DELAYED")
+		ns.eventFrame:UnregisterEvent("BAG_UPDATE_DELAYED")
 		if not InCombatLockdown() then
 			--print("Equipment Update")
 			ns.iLvLrOnItemUpdate()
 			ns.iLvLrOnDuraUpdate()
 			ns.iLvLrOnModUpdate()
-			iLvLrFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+			ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 		else
-			iLvLrFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
+			ns.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
 		end
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		--print("Equipment Update")
-		iLvLrFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
+		ns.eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
 		ns.iLvLrOnItemUpdate()
 		ns.iLvLrOnModUpdate()
-		iLvLrFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
+		ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 	elseif event == "SOCKET_INFO_UPDATE" or event == "ITEM_UPGRADE_MASTER_UPDATE" then
 		--print("Gem Change/Upgrade Update")
 		ns.iLvLrOnItemUpdate()
@@ -690,7 +690,7 @@ function ns.makeMod(frame, slot)
 	iMod:Show()
 end
 
-function iDuraToggle(state)
+function ns.iDuraToggle(state)
 --[[	if iDuraState == false then
 		print("iDuraState = false.")
 	elseif iDuraState == true then
@@ -705,5 +705,5 @@ function iDuraToggle(state)
 	end
 end
 
-iLvLrMain()
+ns.iLvLrMain()
 iLvLrReportFrame:SetScript("OnUpdate", onIUpdate)
