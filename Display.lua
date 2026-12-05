@@ -85,7 +85,7 @@ function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 	
 	--print("Slot " .. slotName .. ": ilvl :")
 	--print(iLevel)
-	if iColorState == true then
+	if ns.db.color == true then
 		if iLevel <= avgIlvl - 10 then
 			iLvl.text:SetFormattedText("|cffff0000%i|r", iLevel)
 		elseif iLevel >= avgIlvl + 10 then
@@ -93,7 +93,7 @@ function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 		else
 			iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 		end
-	elseif iColorState == false then
+	elseif ns.db.color == false then
 		iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 	end
 
@@ -140,7 +140,7 @@ function ns.makeDurability(frame, slot, side)
 		end
 	end
 	
-	if iDuraState == true then
+	if ns.db.durability == true then
 		iDura:Show()
 	else
 		iDura:Hide()
@@ -207,10 +207,10 @@ function ns.makeMod(frame, slot, side)
 end
 
 function ns.iDuraToggle(state)
---[[	if iDuraState == false then
-		print("iDuraState = false.")
-	elseif iDuraState == true then
-		print("iDuraState = true.")
+--[[	if ns.db.durability == false then
+		print("ns.db.durability = false.")
+	elseif ns.db.durability == true then
+		print("ns.db.durability = true.")
 	end]]
 	for k, v in pairs(iDuraFrames) do
 		if state == true then

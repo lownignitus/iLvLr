@@ -1,6 +1,6 @@
 -- Title: iLvLr
 -- Author: JerichoHM, LownIgnitus
--- Desc: Saved settings (load checks and migration) and the /ilvlr command
+-- Desc: Saved settings (iLvLrDB and its defaults) and the /ilvlr command
 
 local addonName, ns = ...
 
@@ -9,61 +9,48 @@ local VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version")
 local AUTHORS = C_AddOns.GetAddOnMetadata(addonName, "Author")
 SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 
+-- Every setting, with the value a character starts with. A setting added
+-- here later is filled in for existing characters on their next login.
+local defaults = {
+	durability = true,
+	color      = true,
+}
+
+-- Runs on ADDON_LOADED, when the client has just loaded iLvLrDB from this
+-- character's saved variables (nil on a character that never had it).
+-- Fills in missing settings and makes the table available as ns.db.
 function ns.iLvLrVariableCheck()
-	if iDuraState == nil then
-		iDuraState = true
-	elseif iDuraState == "enabled" or iDuraState == "disabled" then
-		if iDuraState == "enabled" then
-			iDuraState = true
-		elseif iDuraState == "disabled" then
-			iDuraState = false
+	iLvLrDB = iLvLrDB or {}
+	for key, value in pairs(defaults) do
+		if iLvLrDB[key] == nil then
+			iLvLrDB[key] = value
 		end
-	else
-		-- do nothing
 	end
+	ns.db = iLvLrDB
 
-	if iDuraState == false then
-		ns.iDuraToggle(iDuraState)
-	end
-
-	-- Migrate the old spelling. iColourState stays listed in the TOC so its
-	-- saved value still loads here; clearing it stops WoW saving it again.
-	if iColorState == nil and iColourState ~= nil then
-		iColorState = iColourState
-	end
-	iColourState = nil
-
-	if iColorState == nil then
-		iColorState = true
-	elseif iColorState == "enabled" or iColorState == "disabled" then 
-		if iColorState == "enabled" then
-			iColorState = true
-		elseif  iColorState == "disabled" then
-			iColorState = false
-		end
-	else
-	-- do nothing
+	if ns.db.durability == false then
+		ns.iDuraToggle(false)
 	end
 end
 
 function SlashCmdList.ILVLR(msg)
 	msg = strlower(msg)
 	if msg == "durability" then
-		if iDuraState == true then
-			iDuraState = false
-			ns.iDuraToggle(iDuraState)
+		if ns.db.durability == true then
+			ns.db.durability = false
+			ns.iDuraToggle(ns.db.durability)
 			print("Durability turned |cffff0000off|r!")
-		elseif iDuraState == false then
-			iDuraState = true
-			ns.iDuraToggle(iDuraState)
+		elseif ns.db.durability == false then
+			ns.db.durability = true
+			ns.iDuraToggle(ns.db.durability)
 			print("Durability turned |cff00ff00on|r!")
 		end
 	elseif msg == "color" or msg == "colour" then -- "colour" kept for existing users
-		if iColorState == true then
-			iColorState = false
+		if ns.db.color == true then
+			ns.db.color = false
 			print("ilvl color turned |cffff0000off|r!")
-		elseif iColorState == false then
-			iColorState = true
+		elseif ns.db.color == false then
+			ns.db.color = true
 			print("ilvl color turned |cff00ff00on|r!")
 		end
 		ns.updateAll()

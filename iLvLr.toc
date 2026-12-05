@@ -6,7 +6,7 @@
 ## X-Date: 2026/12/05
 ## X-Website: https://github.com/lownignitus/iLvLr
 ## Notes: Tool to help gearing a character
-## SavedVariablesPerCharacter: iDuraState, iColorState, iColourState
+## SavedVariablesPerCharacter: iLvLrDB
 
 Data.lua
 Settings.lua
