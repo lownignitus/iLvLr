@@ -8,4 +8,5 @@
 ## Notes: Tool to help gearing a character
 ## SavedVariablesPerCharacter: iLvLrSettings, iDuraState, iColorState, iColourState, iRelicState
 
+Data.lua
 iLvLr.lua

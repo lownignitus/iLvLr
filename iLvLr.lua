@@ -10,90 +10,6 @@ local VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version")
 local AUTHORS = C_AddOns.GetAddOnMetadata(addonName, "Author")
 SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 
-local frameDB = {CharacterHeadSlot,
-					CharacterNeckSlot,
-					CharacterShoulderSlot,
-					CharacterBackSlot,
-					CharacterChestSlot,
-					CharacterWristSlot,
-					CharacterMainHandSlot,
-					CharacterSecondaryHandSlot,
-					CharacterHandsSlot,
-					CharacterWaistSlot,
-					CharacterLegsSlot,
-					CharacterFeetSlot,
-					CharacterFinger0Slot,
-					CharacterFinger1Slot,
-					CharacterTrinket0Slot,
-					CharacterTrinket1Slot
-				}
-
-local slotDB = {"HeadSlot",
-					"NeckSlot",
-					"ShoulderSlot",
-					"BackSlot",
-					"ChestSlot",
-					"WristSlot",
-					"MainHandSlot",
-					"SecondaryHandSlot",
-					"HandsSlot",
-					"WaistSlot",
-					"LegsSlot",
-					"FeetSlot",
-					"Finger0Slot",
-					"Finger1Slot",
-					"Trinket0Slot",
-					"Trinket1Slot"
-				}
-
-local isEnchantable = {"ShoulderSlot",
-					"BackSlot",
-					"ChestSlot",
-					"MainHandSlot",
-					"SecondaryHandSlot",
-					"LegsSlot",
-					"FeetSlot"
-					}
-
-local isEnchantableWoD = {"NeckSlot",
-							"ShoulderSlot",
-							"BackSlot",
-							"HandsSlot",
-							"MainHandSlot",
-							"Finger0Slot",
-							"Finger1Slot"
-							}
-
-local isEnchantableBfA = {"HandsSlot",
-							"MainHandSlot",
-							"SecondaryHandSlot",
-							"Finger0Slot",
-							"Finger1Slot"
-							}
-
-local isEnchantableSL = {"BackSlot",
-							"ChestSlot",
-							"WristSlot",
-							"MainHandSlot",
-							"HandsSlot",
-							"FeetSlot",
-							"Finger0Slot",
-							"Finger1Slot"
-							}
-
-local dualWield = {251, -- Frost DK
-					577, -- Havoc
-					581, -- Vengeance
-					103, -- Feral
-					268, -- Brewmaster
-					296, -- Windwalker
-					259, -- Assassination
-					260, -- Outlaw
-					261, -- Subtlety
-					263, -- Enhancement
-					72, -- Fury
-					}
-
 local iEqAvg
 
 local iLvlFrames   = {}
@@ -235,25 +151,25 @@ end
 
 function ns.iLvLrOnLoad()
 	--print("in OnLoad")
-	for k ,v in pairs(slotDB) do
+	for k ,v in pairs(ns.slotDB) do
 		--print("k: " .. k .. ", v: " .. v)
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			ns.makeIlvl(frameDB[k], v)
-			ns.makeDurability(frameDB[k], v)
-			ns.makeMod(frameDB[k], v)
+			ns.makeIlvl(ns.frameDB[k], v)
+			ns.makeDurability(ns.frameDB[k], v)
+			ns.makeMod(ns.frameDB[k], v)
 		end
 	end
 end
 
 function ns.iLvLrOnItemUpdate()
 	--print("in OnItemUpdate")
-	for k ,v in pairs(slotDB) do
+	for k ,v in pairs(ns.slotDB) do
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			ns.makeIlvl(frameDB[k], v)
-			ns.makeDurability(frameDB[k], v)
-			ns.makeMod(frameDB[k], v)
+			ns.makeIlvl(ns.frameDB[k], v)
+			ns.makeDurability(ns.frameDB[k], v)
+			ns.makeMod(ns.frameDB[k], v)
 		else
 			if iLvlFrames[v] then
 				iLvlFrames[v]:Hide()
@@ -270,10 +186,10 @@ end
 
 function ns.iLvLrOnDuraUpdate()
 	--print("in OnDuraUpdate")
-	for k ,v in pairs(slotDB) do
+	for k ,v in pairs(ns.slotDB) do
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			ns.makeDurability(frameDB[k], v)
+			ns.makeDurability(ns.frameDB[k], v)
 		else
 			if iDuraFrames[v] then
 				iDuraFrames[v]:Hide()
@@ -283,10 +199,10 @@ function ns.iLvLrOnDuraUpdate()
 end
 
 function ns.iLvLrOnModUpdate()
-	for k ,v in pairs(slotDB) do
+	for k ,v in pairs(ns.slotDB) do
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			ns.makeMod(frameDB[k], v)
+			ns.makeMod(ns.frameDB[k], v)
 		else
 			if iModFrames[v] then
 				iModFrames[v]:Hide()
@@ -517,7 +433,7 @@ function ns.makeMod(frame, slot)
 	canEnchant = false
 	
 	if iLevel  ~= "" and iLevel <= 50 then
-		for k ,v in pairs(isEnchantable) do
+		for k ,v in pairs(ns.isEnchantable) do
 			if v == slot then
 				canEnchant = true
 				isEnchanted = ns.fetchChant(slot)
@@ -548,7 +464,7 @@ function ns.makeMod(frame, slot)
 						canEnchant = false
 					end
 				else 
-					for k ,v in pairs(isEnchantableWoD) do
+					for k ,v in pairs(ns.isEnchantableWoD) do
 						if v == slot then
 							canEnchant = true
 							isEnchanted = ns.fetchChant(slot)
@@ -591,7 +507,7 @@ function ns.makeMod(frame, slot)
 					end
 				end
 			else
-				for k ,v in pairs(isEnchantableBfA) do
+				for k ,v in pairs(ns.isEnchantableBfA) do
 					if v == slot then
 						canEnchant = true
 						isEnchanted = ns.fetchChant(slot)
@@ -600,7 +516,7 @@ function ns.makeMod(frame, slot)
 			end
 		elseif iLevel > 140 then
 			if slot == "SecondaryHandSlot" then
-				for k,v in pairs(dualWield) do
+				for k,v in pairs(ns.dualWield) do
 					if v == specID then
 						canEnchant = true
 						isEnchanted = ns.fetchChant(slot)
@@ -619,7 +535,7 @@ function ns.makeMod(frame, slot)
 					end
 				end
 			else
-				for k,v in pairs(isEnchantableSL) do
+				for k,v in pairs(ns.isEnchantableSL) do
 					if v == slot then
 						canEnchant = true
 						isEnchanted = ns.fetchChant(slot)
@@ -627,7 +543,7 @@ function ns.makeMod(frame, slot)
 				end
 			end
 		else  
-			for k ,v in pairs(isEnchantable) do
+			for k ,v in pairs(ns.isEnchantable) do
 				if v == slot then
 					canEnchant = true
 					isEnchanted = ns.fetchChant(slot)
