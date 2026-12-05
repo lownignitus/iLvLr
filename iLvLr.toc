@@ -9,4 +9,5 @@
 ## SavedVariablesPerCharacter: iLvLrSettings, iDuraState, iColorState, iColourState, iRelicState
 
 Data.lua
+Settings.lua
 iLvLr.lua
