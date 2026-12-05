@@ -202,6 +202,7 @@ function SlashCmdList.ILVLR(msg)
 			iColorState = true
 			print("ilvl color turned |cff00ff00on|r!")
 		end
+		iLvLrOnItemUpdate()
 	else
 		print("Thank you for using " .. Title)
 		print("Version: " .. Core .. "." .. Revision .. "." .. Build)
