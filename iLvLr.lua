@@ -148,7 +148,7 @@ function ns.iLvLrVariableCheck()
 	end
 end
 
-ns.f = CreateFrame("Frame", "iLvLrmain", CharacterFrame, "BackdropTemplate")
+ns.f = CreateFrame("Frame", nil, CharacterFrame, "BackdropTemplate")
 ns.f:SetScript("OnShow", function(self)
 	--print("ILvLrOnLoad call @showpaperdoll")
 	ns.iLvLrOnLoad()
@@ -451,10 +451,9 @@ function ns.makeDurability(frame, slot)
 		iDuraText:SetPoint("CENTER", iDura, "CENTER", 0, 0)
 		iDura.text = iDuraText
 		iDuraFrames[slot] = iDura
-		itemDurability, itemMaxDurability = ns.fetchDura(slot, "player")
-	else
-		itemDurability, itemMaxDurability = ns.fetchDura(slot, "player")
 	end
+
+	local itemDurability, itemMaxDurability = ns.fetchDura(slot)
 	
 	if itemDurability == -1 and itemMaxDurability == -1 then
 		iDura.text:SetFormattedText("|cffffffff|r")
