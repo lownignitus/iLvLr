@@ -24,6 +24,12 @@ else
 fi
 NEXT_CLEAN="${NEXT#v}"
 
+# Stop before touching any file if this version was already released.
+if git rev-parse -q --verify "refs/tags/$NEXT" >/dev/null; then
+  echo "Tag $NEXT already exists. Pick a new version, or run without one." >&2
+  exit 1
+fi
+
 sed -i "s/^## Version: .*/## Version: $NEXT_CLEAN/" iLvLr.toc
 sed -i "s|^## X-Date: .*|## X-Date: $(date +%Y/%m/%d)|" iLvLr.toc
 
