@@ -10,4 +10,5 @@
 
 Data.lua
 Settings.lua
+ItemInfo.lua
 iLvLr.lua
