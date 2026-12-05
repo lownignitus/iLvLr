@@ -423,7 +423,10 @@ end
 
 function makeIlvl(frame, slotName)
 	--print("in makeText")
-	iAvg, iEqAvg,iAvgPvp = GetAverageItemLevel()
+	-- Use the same average the character pane shows (PaperDollFrame.lua):
+	-- the equipped average, raised to any minimum item level, rounded down.
+	local _, avgEquipped = GetAverageItemLevel()
+	iEqAvg = floor(math.max(C_PaperDollInfo.GetMinItemLevel() or 0, avgEquipped))
 	
 	local iLvl = iLvlFrames[slotName]
 
