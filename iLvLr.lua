@@ -1,5 +1,5 @@
 -- Title: iLvLr
--- Author: JerichoHM / LownIgnitus
+-- Author: JerichoHM, LownIgnitus
 -- Desc: iLvL identifier
 
 -- WoW passes every file listed in the TOC the addon's folder name and one
