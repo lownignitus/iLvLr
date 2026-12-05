@@ -2,11 +2,11 @@
 -- Author: JerichoHM / LownIgnitus
 -- Desc: iLvL identifier
 
-local iLvLr = {}
-local addon = iLvLr
-local ADDON_NAME = "iLvLr"
+-- WoW passes every file listed in the TOC the addon's folder name and one
+-- private table (ns) shared by all of those files.
+local addonName, ns = ...
 -- The TOC's ## Version line is the only place the version is kept.
-local VERSION = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
+local VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version")
 SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 
 local frameDB = {CharacterHeadSlot,
@@ -162,8 +162,8 @@ function iLvLrVariableCheck()
 	end
 end
 
-addon.f = CreateFrame("Frame", "iLvLrmain", CharacterFrame, "BackdropTemplate")
-addon.f:SetScript("OnShow", function(self)
+ns.f = CreateFrame("Frame", "iLvLrmain", CharacterFrame, "BackdropTemplate")
+ns.f:SetScript("OnShow", function(self)
 	--print("ILvLrOnLoad call @showpaperdoll")
 	iLvLrOnLoad()
 end)
@@ -201,7 +201,7 @@ function SlashCmdList.ILVLR(msg)
 		end
 		iLvLrOnItemUpdate()
 	else
-		print("Thank you for using " .. ADDON_NAME)
+		print("Thank you for using " .. addonName)
 		print("Version: " .. VERSION)
 		print("Author: |cffffcc00JerichoHM|r / Maintainer: |cffDA70D6LownIgnitus|r")
 		print("Slash Commands are listed below and start with /iLvLr")
@@ -213,7 +213,7 @@ end
 --Thanks to John454ss for code help
 function iLvLrOnEvent(self, event, what)
 	if event == "ADDON_LOADED" then
-		if what == ADDON_NAME then
+		if what == addonName then
 			iLvLrFrame:UnregisterEvent("ADDON_LOADED")
 			iLvLrVariableCheck()
 		end
