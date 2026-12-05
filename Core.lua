@@ -51,7 +51,6 @@ function ns.iLvLrOnEvent(self, event, what)
 		or event == "ITEM_UPGRADE_MASTER_UPDATE" then
 		queueRedraw()
 	elseif event == "UPDATE_INVENTORY_DURABILITY" then
-		--print("Durability Update")
 		ns.updateDurability()
 	end
 end

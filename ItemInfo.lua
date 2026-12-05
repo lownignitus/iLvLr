@@ -25,13 +25,10 @@ function ns.fetchProfs()
 end
 
 function ns.fetchIlvl(slotName, unit)
-	--print("in fetchIlvl")
-	--print(slotName)
 	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	
 	if itemLink ~= nil then
 		local effectiveILvl, isPreview, baseILvl = C_Item.GetDetailedItemLevelInfo(itemLink)
-		--print(effectiveILvl)
 		return effectiveILvl
 	end
 	
@@ -39,7 +36,6 @@ function ns.fetchIlvl(slotName, unit)
 end
 
 function ns.fetchDura(slotName)
-	--print("in fetchDura")
 	local slotId, texture = C_PaperDollInfo.GetInventorySlotInfo(slotName)
 	if slotId then
 		local itemDurability, itemMaxDurability = GetInventoryItemDurability(slotId)

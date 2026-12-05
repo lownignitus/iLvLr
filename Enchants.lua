@@ -32,8 +32,6 @@ function ns.getEnchantStatus(slot, iLevel)
 				canEnchant = true
 				isEnchanted = ns.fetchChant(slot)
 			end
-			--print(itemClass)
-			--print(itemSubclass)
 		elseif iLevel > 48 and iLevel < 61 then
 			local mainHand = GetInventoryItemID("player", C_PaperDollInfo.GetInventorySlotInfo("MainHandSlot"))
 			if mainHand ~= nil then

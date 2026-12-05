@@ -68,7 +68,6 @@ end
 function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 	local iLvl = iLvlFrames[slotName]
 
-	--print("Slot: " .. slotName .. ", iLevel: " .. iLevel)
 	if not iLvl then
 		iLvl = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		placeMarker(iLvl, "ilvl", frame, side)
@@ -83,8 +82,6 @@ function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 		iLvl.text = iLvlText
 	end
 	
-	--print("Slot " .. slotName .. ": ilvl :")
-	--print(iLevel)
 	if ns.db.color == true then
 		if iLevel <= avgIlvl - 10 then
 			iLvl.text:SetFormattedText("|cffff0000%i|r", iLevel)
@@ -103,7 +100,6 @@ function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 end
 
 function ns.makeDurability(frame, slot, side)
-	--print("in makeDurability")
 	local iDura = iDuraFrames[slot]
 	if not iDura then
 		iDura = CreateFrame("Frame", nil, frame, "BackdropTemplate")
@@ -148,12 +144,10 @@ function ns.makeDurability(frame, slot, side)
 end
 
 function ns.makeMod(frame, slot, side)
-	--print("in makeMod")
 	local foundGems, numSockets, isEnchanted, canEnchant
 	local iMod   = {}
 	iMod = iModFrames[slot]
 	local iLevel = ns.fetchIlvl(slot, "player")
-	--print("Slot: " .. slot .. ", iLvL: " .. iLevel)
 	if not iMod then
 		iMod = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		
@@ -207,11 +201,6 @@ function ns.makeMod(frame, slot, side)
 end
 
 function ns.iDuraToggle(state)
---[[	if ns.db.durability == false then
-		print("ns.db.durability = false.")
-	elseif ns.db.durability == true then
-		print("ns.db.durability = true.")
-	end]]
 	for k, v in pairs(iDuraFrames) do
 		if state == true then
 			v:Show()
