@@ -19,6 +19,7 @@ function ns.iLvLrMain()
 	ns.eventFrame:RegisterEvent("SOCKET_INFO_UPDATE")
 	ns.eventFrame:RegisterEvent("ITEM_UPGRADE_MASTER_UPDATE")
 	ns.eventFrame:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
+	ns.eventFrame:RegisterEvent("ENCHANT_SPELL_COMPLETED")
 	ns.eventFrame:SetScript("OnEvent", ns.iLvLrOnEvent)
 end
 
@@ -48,7 +49,8 @@ function ns.iLvLrOnEvent(self, event, what)
 	elseif event == "PLAYER_EQUIPMENT_CHANGED"
 		or event == "PLAYER_AVG_ITEM_LEVEL_UPDATE"
 		or event == "SOCKET_INFO_UPDATE"
-		or event == "ITEM_UPGRADE_MASTER_UPDATE" then
+		or event == "ITEM_UPGRADE_MASTER_UPDATE"
+		or event == "ENCHANT_SPELL_COMPLETED" then
 		queueRedraw()
 	elseif event == "UPDATE_INVENTORY_DURABILITY" then
 		ns.updateDurability()
