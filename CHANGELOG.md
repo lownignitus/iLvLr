@@ -2,6 +2,19 @@
 
 ## [3.0.0] - December 05, 2026
 
+### New Features
+
+- Redraw when an enchant is applied ([5553b4f](https://github.com/rdephillip/iLvLr/commit/5553b4f11ff78aa90b05ae964c11aa5dae2affce))
+- Use the Midnight enchant slots, only at max level ([df49fe8](https://github.com/rdephillip/iLvLr/commit/df49fe84310205cb6b29b6faddc7c6ac8236507c))
+
+### Refactored
+
+- Remove commented-out debug prints ([e9392bf](https://github.com/rdephillip/iLvLr/commit/e9392bfc2d484fbef96e5abe6a33d05a593a0522))
+- Store settings in one iLvLrDB table ([0fc42c5](https://github.com/rdephillip/iLvLr/commit/0fc42c55a62632a34b69e9b75988c88302f4e433))
+- Remove the unused iLvLrSettings and iRelicState ([4ce14b2](https://github.com/rdephillip/iLvLr/commit/4ce14b2fb28de477595929b709ba7f05d0380f19))
+
+## [3.0.0] - December 05, 2026
+
 ### Bug Fixes
 
 - Queue one redraw per frame for gear changes ([03f5eca](https://github.com/rdephillip/iLvLr/commit/03f5eca29e1149e4afb983fde87d4dfa0d7a120d))
