@@ -1,16 +1,12 @@
 -- Title: iLvLr
 -- Author: JerichoHM / LownIgnitus
--- Version: 2.4.4
 -- Desc: iLvL identifier
 
---Version Information
 local iLvLr = {}
 local addon = iLvLr
 local ADDON_NAME = "iLvLr"
-local Title = "|cff00ff00iLvLr|r"
-local Core = "|cffFF45002|r"
-local Revision = "|cffFF45004|r"
-local Build = "|cffFF45002|r"
+-- The TOC's ## Version line is the only place the version is kept.
+local VERSION = C_AddOns.GetAddOnMetadata(ADDON_NAME, "Version")
 SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 
 local frameDB = {CharacterHeadSlot,
@@ -205,8 +201,8 @@ function SlashCmdList.ILVLR(msg)
 		end
 		iLvLrOnItemUpdate()
 	else
-		print("Thank you for using " .. Title)
-		print("Version: " .. Core .. "." .. Revision .. "." .. Build)
+		print("Thank you for using " .. ADDON_NAME)
+		print("Version: " .. VERSION)
 		print("Author: |cffffcc00JerichoHM|r / Maintainer: |cffDA70D6LownIgnitus|r")
 		print("Slash Commands are listed below and start with /iLvLr")
 		print("      durability - Disables or Enables the durability tracker")
