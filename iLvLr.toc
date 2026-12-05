@@ -2,8 +2,8 @@
 ## Title: iLvLr
 ## X-Curse-Project-ID: 34990
 ## Author: JerichoHM, LownIgnitus
-## Version: 2.4.4
-## X-Date: 2021/06/30
+## Version: 3.0.0
+## X-Date: 2026/12/05
 ## X-Website: https://github.com/lownignitus/iLvLr
 ## Notes: Tool to help gearing a character
 ## SavedVariablesPerCharacter: iLvLrSettings, iDuraState, iColorState, iColourState, iRelicState

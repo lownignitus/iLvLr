@@ -1,0 +1,56 @@
+# iLvLr Changelog
+
+## [3.0.0] - December 05, 2026
+
+### Bug Fixes
+
+- Queue one redraw per frame for gear changes ([03f5eca](https://github.com/rdephillip/iLvLr/commit/03f5eca29e1149e4afb983fde87d4dfa0d7a120d))
+- Compare against the average shown on the character pane ([b32e22e](https://github.com/rdephillip/iLvLr/commit/b32e22e92faeaec8eb892ec6168a3b9b12c920e4))
+- Match slash command options case-insensitively ([876266a](https://github.com/rdephillip/iLvLr/commit/876266a15f0a471d65044277e7cab35b36f9e60a))
+- Redraw item levels after toggling color ([8e2ede6](https://github.com/rdephillip/iLvLr/commit/8e2ede6890d52ed6b9c1e18f95d498dfe7d21247))
+- Handle ADDON_LOADED only for iLvLr, then unregister ([f857da4](https://github.com/rdephillip/iLvLr/commit/f857da47f1465d3114709bf60616b487941312c1))
+- Hide new durability frames when the toggle is off ([eda137c](https://github.com/rdephillip/iLvLr/commit/eda137ca787b613e4cf0a5702619d107fad43d75))
+- Show low durability in yellow instead of cyan ([c147551](https://github.com/rdephillip/iLvLr/commit/c1475511b702b73a8cfbf336c6dc04827e2376fd))
+- Cache durability frames when they are created ([32fab11](https://github.com/rdephillip/iLvLr/commit/32fab1135f0196c38277b13b45e0224bf2d3ddf1))
+- Read enchant ID with LinkUtil.ExtractLink ([2ee3ef3](https://github.com/rdephillip/iLvLr/commit/2ee3ef33e78bc560841f581ba32d1ffbfb649e42))
+- Count sockets and gems with C_Item instead of link parsing ([63cb919](https://github.com/rdephillip/iLvLr/commit/63cb91944a6b46f6e7e23002494ae93171aeb101))
+- Stop relying on deprecation fallbacks for slot and spec info ([0cf75f7](https://github.com/rdephillip/iLvLr/commit/0cf75f793cffec7b72ff39752a8ebc610bff94bd))
+- Use C_Item namespace for item info functions ([79f3daa](https://github.com/rdephillip/iLvLr/commit/79f3daa19c5f289fdd4e435299b1128bafa89c07))
+
+### Documentation
+
+- Match file header authors to the TOC format ([c353c70](https://github.com/rdephillip/iLvLr/commit/c353c70c595c1b51058480ac2565ade7b47e05ce))
+
+### Maintenance
+
+- Remove color codes and stale metadata, credit both authors ([52b5656](https://github.com/rdephillip/iLvLr/commit/52b5656a3d9897d76f156b7cdf71a401089eb751))
+- Bump interface to 120107 for patch 12.1.7 ([fb36839](https://github.com/rdephillip/iLvLr/commit/fb36839adced7167bab7d49adcb1eecbd9c5af41))
+
+### New Features
+
+- Rename colour option to color, keep colour as alias ([dc69547](https://github.com/rdephillip/iLvLr/commit/dc695476d05c93d75b21ff86878f1b8d985fc379))
+
+### Refactored
+
+- Read the average and each item level once per pass ([fdfc725](https://github.com/rdephillip/iLvLr/commit/fdfc725c13c4c2c1d3bbd507d4ca3d071826cca4))
+- Replace the four update passes with updateAll ([97069cd](https://github.com/rdephillip/iLvLr/commit/97069cd7bacf71180e1cd23e810d23299be86ee3))
+- Use one slot table and an anchor lookup ([04457d4](https://github.com/rdephillip/iLvLr/commit/04457d41aa3d8ab8b23550b19685b04c998e4a69))
+- Rename iLvLr.lua to Core.lua, load it last ([eb4ac37](https://github.com/rdephillip/iLvLr/commit/eb4ac377b51ccb09e9025ae490b72d340b4b917c))
+- Move drawing and update passes into Display.lua ([698f472](https://github.com/rdephillip/iLvLr/commit/698f4726a3d63b7ceffe5c69ad5eac21352c5d48))
+- Extract enchant rules into Enchants.lua ([56d5b79](https://github.com/rdephillip/iLvLr/commit/56d5b796acf5b93238427c53c2a74f51c94ab6c7))
+- Move item data readers into ItemInfo.lua ([9fcec93](https://github.com/rdephillip/iLvLr/commit/9fcec930bf5227065e3dd93f808348892bb75be5))
+- Move saved settings and /ilvlr into Settings.lua ([407621a](https://github.com/rdephillip/iLvLr/commit/407621a518de03f0ff2e7950565e7ec77be92430))
+- Move slot and spec tables into Data.lua ([c8ebec1](https://github.com/rdephillip/iLvLr/commit/c8ebec1516d196b65b4be6f9f8b14c51ea8570bb))
+- Read the authors from the TOC for /ilvlr ([79c6d77](https://github.com/rdephillip/iLvLr/commit/79c6d7781fabbd764a225eb655d4716439b46b08))
+- Stop leaking durability values and the pane frame name ([cb12a11](https://github.com/rdephillip/iLvLr/commit/cb12a11d9fbed5052103fa3760e90db172fb0a7f))
+- Remove dead code and the globals it created ([90961db](https://github.com/rdephillip/iLvLr/commit/90961db28e161779f1db0218cb44fdbb40222779))
+- Move event handling and settings functions onto ns ([31ffed9](https://github.com/rdephillip/iLvLr/commit/31ffed9374a760ae6c63391dc59390255379ee85))
+- Move drawing and update functions onto ns ([08cd75e](https://github.com/rdephillip/iLvLr/commit/08cd75e40373969a0922c11a871b0c57b1626b0f))
+- Move data-reading functions onto ns, drop dead helpers ([eea9ee7](https://github.com/rdephillip/iLvLr/commit/eea9ee7ceef41dea3147945a9ea6c9211a14dca8))
+- Use the addon namespace passed by the client ([1655693](https://github.com/rdephillip/iLvLr/commit/1655693a6931b0bd73234594dd7c51a8d7011624))
+- Read the version from the TOC at runtime ([d1b6fd4](https://github.com/rdephillip/iLvLr/commit/d1b6fd4018775581a41503e733d953b84c7a0d70))
+- Drop shirt and tabard from the slot tables ([633a69f](https://github.com/rdephillip/iLvLr/commit/633a69f6ba5109cefb3e47ecabfb8b26942a584d))
+- Remove belt buckle tooltip scanner ([24ff92f](https://github.com/rdephillip/iLvLr/commit/24ff92fb91c167f3fff4a7f10c0c1cfdba29db32))
+
+---
+*Generated by git-cliff*
