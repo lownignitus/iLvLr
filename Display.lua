@@ -68,7 +68,6 @@ end
 function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 	local iLvl = iLvlFrames[slotName]
 
-	--print("Slot: " .. slotName .. ", iLevel: " .. iLevel)
 	if not iLvl then
 		iLvl = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		placeMarker(iLvl, "ilvl", frame, side)
@@ -83,9 +82,7 @@ function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 		iLvl.text = iLvlText
 	end
 	
-	--print("Slot " .. slotName .. ": ilvl :")
-	--print(iLevel)
-	if iColorState == true then
+	if ns.db.color == true then
 		if iLevel <= avgIlvl - 10 then
 			iLvl.text:SetFormattedText("|cffff0000%i|r", iLevel)
 		elseif iLevel >= avgIlvl + 10 then
@@ -93,7 +90,7 @@ function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 		else
 			iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 		end
-	elseif iColorState == false then
+	elseif ns.db.color == false then
 		iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 	end
 
@@ -103,7 +100,6 @@ function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 end
 
 function ns.makeDurability(frame, slot, side)
-	--print("in makeDurability")
 	local iDura = iDuraFrames[slot]
 	if not iDura then
 		iDura = CreateFrame("Frame", nil, frame, "BackdropTemplate")
@@ -140,7 +136,7 @@ function ns.makeDurability(frame, slot, side)
 		end
 	end
 	
-	if iDuraState == true then
+	if ns.db.durability == true then
 		iDura:Show()
 	else
 		iDura:Hide()
@@ -148,12 +144,10 @@ function ns.makeDurability(frame, slot, side)
 end
 
 function ns.makeMod(frame, slot, side)
-	--print("in makeMod")
 	local foundGems, numSockets, isEnchanted, canEnchant
 	local iMod   = {}
 	iMod = iModFrames[slot]
 	local iLevel = ns.fetchIlvl(slot, "player")
-	--print("Slot: " .. slot .. ", iLvL: " .. iLevel)
 	if not iMod then
 		iMod = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		
@@ -207,11 +201,6 @@ function ns.makeMod(frame, slot, side)
 end
 
 function ns.iDuraToggle(state)
---[[	if iDuraState == false then
-		print("iDuraState = false.")
-	elseif iDuraState == true then
-		print("iDuraState = true.")
-	end]]
 	for k, v in pairs(iDuraFrames) do
 		if state == true then
 			v:Show()
