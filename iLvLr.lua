@@ -5,8 +5,9 @@
 -- WoW passes every file listed in the TOC the addon's folder name and one
 -- private table (ns) shared by all of those files.
 local addonName, ns = ...
--- The TOC's ## Version line is the only place the version is kept.
+-- The TOC is the only place the version and authors are kept.
 local VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version")
+local AUTHORS = C_AddOns.GetAddOnMetadata(addonName, "Author")
 SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 
 local frameDB = {CharacterHeadSlot,
@@ -188,7 +189,7 @@ function SlashCmdList.ILVLR(msg)
 	else
 		print("Thank you for using " .. addonName)
 		print("Version: " .. VERSION)
-		print("Author: |cffffcc00JerichoHM|r / Maintainer: |cffDA70D6LownIgnitus|r")
+		print("Authors: " .. AUTHORS)
 		print("Slash Commands are listed below and start with /iLvLr")
 		print("      durability - Disables or Enables the durability tracker")
 		print("      color - Disables coloring ilvl by +/- avg")
