@@ -93,25 +93,11 @@ local dualWield = {251, -- Frost DK
 					72, -- Fury
 					}
 
-local iLevelFilter = "^" .. gsub(ITEM_LEVEL, "%%d", "(%%d+)")
-local iEqAvg, iAvg
+local iEqAvg
 
-local z            = 0
 local iLvlFrames   = {}
-local iLvlAR1Frame = {}
-local iLvlAR2Frame = {}
-local iLvlAR3Frame = {}
 local iDuraFrames  = {}
 local iModFrames   = {}
-
-local iLvLrReportFrame = CreateFrame("Frame", "iLvLrInspecFrame")
-iLvLrReportFrame:ClearAllPoints()
-iLvLrReportFrame:SetHeight(300)
-iLvLrReportFrame:SetWidth(1000)
-iLvLrReportFrame.text = iLvLrReportFrame:CreateFontString(nil, "BACKGROUND", "PVPInfoTextFont")
-iLvLrReportFrame.text:SetAllPoints()
-iLvLrReportFrame.text:SetTextHeight(13)
-iLvLrReportFrame:SetAlpha(1)
 
 function ns.iLvLrVariableCheck()
 	if iDuraState == nil then
@@ -175,7 +161,6 @@ function ns.iLvLrMain()
 	ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 	ns.eventFrame:RegisterEvent("SOCKET_INFO_UPDATE")
 	ns.eventFrame:RegisterEvent("ITEM_UPGRADE_MASTER_UPDATE")
-	ns.eventFrame:RegisterEvent("ACTIVE_TALENT_GROUP_CHANGED")
 	ns.eventFrame:SetScript("OnEvent", ns.iLvLrOnEvent)
 end
 
@@ -217,11 +202,6 @@ function ns.iLvLrOnEvent(self, event, what)
 			ns.eventFrame:UnregisterEvent("ADDON_LOADED")
 			ns.iLvLrVariableCheck()
 		end
-	elseif event == "ACTIVE_TALENT_GROUP_CHANGED" then
---		print("Talent Change.")
-		mainSave = 0
-		offSave  = 0
---		print("Saves cleared.")
 	elseif event == "PLAYER_EQUIPMENT_CHANGED" then
 		ns.eventFrame:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED")
 		ns.eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
@@ -421,7 +401,7 @@ function ns.makeIlvl(frame, slotName)
 		iLvl:SetBackdropColor(0,0,0,0)
 		
 		local iLvlText = iLvl:CreateFontString(nil, "ARTWORK")
-		isValid = iLvlText:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
+		iLvlText:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
 		iLvlText:SetPoint("CENTER", iLvl, "CENTER", 0, 0)
 		iLvl.text = iLvlText
 	end
@@ -467,7 +447,7 @@ function ns.makeDurability(frame, slot)
 		iDura:SetBackdropColor(0,0,0,0)
 		
 		local iDuraText = iDura:CreateFontString(nil, "ARTWORK")
-		isValid = iDuraText:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
+		iDuraText:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
 		iDuraText:SetPoint("CENTER", iDura, "CENTER", 0, 0)
 		iDura.text = iDuraText
 		iDuraFrames[slot] = iDura
@@ -527,7 +507,7 @@ function ns.makeMod(frame, slot)
 		iMod:SetBackdropColor(0,0,0,0)
 		
 		local iModText = iMod:CreateFontString(nil, "ARTWORK")
-		isValid        = iModText:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
+		iModText:SetFont("Fonts\\FRIZQT__.TTF", 11, "OUTLINE")
 		iModText:SetPoint("CENTER", iMod, "CENTER", 0, 0)
 		iMod.text      = iModText
 	end	
@@ -535,7 +515,6 @@ function ns.makeMod(frame, slot)
 	foundGems = ns.fetchGem(slot)
 	numSockets = ns.fetchSocketCount(slot)
 	canEnchant = false
-	missingSpecial = 0
 	
 	if iLevel  ~= "" and iLevel <= 50 then
 		for k ,v in pairs(isEnchantable) do
@@ -706,4 +685,3 @@ function ns.iDuraToggle(state)
 end
 
 ns.iLvLrMain()
-iLvLrReportFrame:SetScript("OnUpdate", onIUpdate)
