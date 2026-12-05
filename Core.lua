@@ -18,7 +18,24 @@ function ns.iLvLrMain()
 	ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 	ns.eventFrame:RegisterEvent("SOCKET_INFO_UPDATE")
 	ns.eventFrame:RegisterEvent("ITEM_UPGRADE_MASTER_UPDATE")
+	ns.eventFrame:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
 	ns.eventFrame:SetScript("OnEvent", ns.iLvLrOnEvent)
+end
+
+-- Several of the events below can fire in the same frame for one gear
+-- change, in no fixed order. Instead of redrawing on each, queue one
+-- redraw for the next frame, after all of them have arrived. Blizzard's
+-- character pane does the same (PaperDollFrame_QueuedUpdate).
+local redrawQueued = false
+local function queueRedraw()
+	if redrawQueued then
+		return
+	end
+	redrawQueued = true
+	C_Timer.After(0, function()
+		redrawQueued = false
+		ns.updateAll()
+	end)
 end
 
 --Thanks to John454ss for code help
@@ -28,26 +45,11 @@ function ns.iLvLrOnEvent(self, event, what)
 			ns.eventFrame:UnregisterEvent("ADDON_LOADED")
 			ns.iLvLrVariableCheck()
 		end
-	elseif event == "PLAYER_EQUIPMENT_CHANGED" then
-		ns.eventFrame:UnregisterEvent("PLAYER_EQUIPMENT_CHANGED")
-		ns.eventFrame:RegisterEvent("BAG_UPDATE_DELAYED")
-	elseif event == "BAG_UPDATE_DELAYED" then
-		ns.eventFrame:UnregisterEvent("BAG_UPDATE_DELAYED")
-		if not InCombatLockdown() then
-			--print("Equipment Update")
-			ns.updateAll()
-			ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-		else
-			ns.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
-		end
-	elseif event == "PLAYER_REGEN_ENABLED" then
-		--print("Equipment Update")
-		ns.eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
-		ns.updateAll()
-		ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
-	elseif event == "SOCKET_INFO_UPDATE" or event == "ITEM_UPGRADE_MASTER_UPDATE" then
-		--print("Gem Change/Upgrade Update")
-		ns.updateAll()
+	elseif event == "PLAYER_EQUIPMENT_CHANGED"
+		or event == "PLAYER_AVG_ITEM_LEVEL_UPDATE"
+		or event == "SOCKET_INFO_UPDATE"
+		or event == "ITEM_UPGRADE_MASTER_UPDATE" then
+		queueRedraw()
 	elseif event == "UPDATE_INVENTORY_DURABILITY" then
 		--print("Durability Update")
 		ns.updateDurability()
