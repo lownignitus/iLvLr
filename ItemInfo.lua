@@ -4,14 +4,11 @@
 
 local addonName, ns = ...
 
-function ns.getIlvlTooltip(itemLink)
-	--print("In getIlvlToolyip")
-	if itemLink ~= nil then
-		local effectiveILvl, isPreview, baseILvl = C_Item.GetDetailedItemLevelInfo(itemLink)
-		return effectiveILvl
-	end
-	
-	return ""
+-- The average item level the character pane shows (PaperDollFrame.lua):
+-- the equipped average, raised to any minimum item level, rounded down.
+function ns.fetchAverageIlvl()
+	local _, avgEquipped = GetAverageItemLevel()
+	return floor(math.max(C_PaperDollInfo.GetMinItemLevel() or 0, avgEquipped))
 end
 
 function ns.fetchProfs()

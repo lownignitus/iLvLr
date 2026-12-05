@@ -6,8 +6,6 @@ local addonName, ns = ...
 
 -- Frames already created for each slot, reused on every redraw. These are
 -- local to this file: only the drawing code below touches them.
-local iEqAvg
-
 local iLvlFrames   = {}
 local iDuraFrames  = {}
 local iModFrames   = {}
@@ -41,9 +39,11 @@ end
 -- Redraws every marker (item level, durability, enchant/gem) on every slot,
 -- and hides the markers of empty slots.
 function ns.updateAll()
+	local avgIlvl = ns.fetchAverageIlvl()
 	for _, slot in ipairs(ns.slots) do
-		if ns.fetchIlvl(slot.name, "player") then
-			ns.makeIlvl(slot.button, slot.name, slot.side)
+		local iLevel = ns.fetchIlvl(slot.name, "player")
+		if iLevel then
+			ns.makeIlvl(slot.button, slot.name, slot.side, iLevel, avgIlvl)
 			ns.makeDurability(slot.button, slot.name, slot.side)
 			ns.makeMod(slot.button, slot.name, slot.side)
 		else
@@ -64,13 +64,8 @@ function ns.updateDurability()
 	end
 end
 
-function ns.makeIlvl(frame, slotName, side)
-	--print("in makeText")
-	-- Use the same average the character pane shows (PaperDollFrame.lua):
-	-- the equipped average, raised to any minimum item level, rounded down.
-	local _, avgEquipped = GetAverageItemLevel()
-	iEqAvg = floor(math.max(C_PaperDollInfo.GetMinItemLevel() or 0, avgEquipped))
-	
+-- Draws a slot's item level, colored against avgIlvl (see fetchAverageIlvl).
+function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 	local iLvl = iLvlFrames[slotName]
 
 	--print("Slot: " .. slotName .. ", iLevel: " .. iLevel)
@@ -88,15 +83,12 @@ function ns.makeIlvl(frame, slotName, side)
 		iLvl.text = iLvlText
 	end
 	
-	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
-	local iLevel = ns.getIlvlTooltip(itemLink)
-
 	--print("Slot " .. slotName .. ": ilvl :")
 	--print(iLevel)
 	if iColorState == true then
-		if iLevel <= iEqAvg - 10 then
+		if iLevel <= avgIlvl - 10 then
 			iLvl.text:SetFormattedText("|cffff0000%i|r", iLevel)
-		elseif iLevel >= iEqAvg + 10 then
+		elseif iLevel >= avgIlvl + 10 then
 			iLvl.text:SetFormattedText("|cff00ff00%i|r", iLevel)
 		else
 			iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
