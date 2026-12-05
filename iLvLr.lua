@@ -184,6 +184,7 @@ function iLvLrMain()
 end
 
 function SlashCmdList.ILVLR(msg)
+	msg = strlower(msg)
 	if msg == "durability" then
 		if iDuraState == true then
 			iDuraState = false
