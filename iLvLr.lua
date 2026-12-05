@@ -19,8 +19,6 @@ local frameDB = {CharacterHeadSlot,
 					CharacterBackSlot,
 					CharacterChestSlot,
 					CharacterWristSlot,
-					CharacterShirtSlot,
-					CharacterTabardSlot,
 					CharacterMainHandSlot,
 					CharacterSecondaryHandSlot,
 					CharacterHandsSlot,
@@ -39,8 +37,6 @@ local slotDB = {"HeadSlot",
 					"BackSlot",
 					"ChestSlot",
 					"WristSlot",
-					"ShirtSlot",
-					"TabardSlot",
 					"MainHandSlot",
 					"SecondaryHandSlot",
 					"HandsSlot",
@@ -138,13 +134,20 @@ function iLvLrVariableCheck()
 		iDuraToggle(iDuraState)
 	end
 
-	if iColourState == nil then
-		iColourState = true
-	elseif iColourState == "enabled" or iColourState == "disabled" then 
-		if iColourState == "enabled" then
-			iColourState = true
-		elseif  iColourState == "disabled" then
-			iColourState = false
+	-- Migrate the old spelling. iColourState stays listed in the TOC so its
+	-- saved value still loads here; clearing it stops WoW saving it again.
+	if iColorState == nil and iColourState ~= nil then
+		iColorState = iColourState
+	end
+	iColourState = nil
+
+	if iColorState == nil then
+		iColorState = true
+	elseif iColorState == "enabled" or iColorState == "disabled" then 
+		if iColorState == "enabled" then
+			iColorState = true
+		elseif  iColorState == "disabled" then
+			iColorState = false
 		end
 	else
 	-- do nothing
@@ -181,6 +184,7 @@ function iLvLrMain()
 end
 
 function SlashCmdList.ILVLR(msg)
+	msg = strlower(msg)
 	if msg == "durability" then
 		if iDuraState == true then
 			iDuraState = false
@@ -191,28 +195,32 @@ function SlashCmdList.ILVLR(msg)
 			iDuraToggle(iDuraState)
 			print("Durability turned |cff00ff00on|r!")
 		end
-	elseif msg == "colour" then
-		if iColourState == true then
-			iColourState = false
-			print("ilvl colour turned |cffff0000off|r!")
-		elseif iColourState == false then
-			iColourState = true
-			print("ilvl colour turned |cff00ff00on|r!")
+	elseif msg == "color" or msg == "colour" then -- "colour" kept for existing users
+		if iColorState == true then
+			iColorState = false
+			print("ilvl color turned |cffff0000off|r!")
+		elseif iColorState == false then
+			iColorState = true
+			print("ilvl color turned |cff00ff00on|r!")
 		end
+		iLvLrOnItemUpdate()
 	else
 		print("Thank you for using " .. Title)
 		print("Version: " .. Core .. "." .. Revision .. "." .. Build)
 		print("Author: |cffffcc00JerichoHM|r / Maintainer: |cffDA70D6LownIgnitus|r")
 		print("Slash Commands are listed below and start with /iLvLr")
 		print("      durability - Disables or Enables the durability tracker")
-		print("      colour - Disables colouring ilvl by +/- avg")
+		print("      color - Disables coloring ilvl by +/- avg")
 	end
 end
 
 --Thanks to John454ss for code help
 function iLvLrOnEvent(self, event, what)
 	if event == "ADDON_LOADED" then
-		iLvLrVariableCheck()
+		if what == ADDON_NAME then
+			iLvLrFrame:UnregisterEvent("ADDON_LOADED")
+			iLvLrVariableCheck()
+		end
 	elseif event == "ACTIVE_TALENT_GROUP_CHANGED" then
 --		print("Talent Change.")
 		mainSave = 0
@@ -254,13 +262,9 @@ function iLvLrOnLoad()
 		--print("k: " .. k .. ", v: " .. v)
 		local iLevel = fetchIlvl(v, "player")
 		if iLevel then
-			if v == "ShirtSlot" or v == "TabardSlot" then
-				-- Do Nothing
-			else
-				makeIlvl(frameDB[k], v)
-				makeDurability(frameDB[k], v)
-				makeMod(frameDB[k], v)
-			end
+			makeIlvl(frameDB[k], v)
+			makeDurability(frameDB[k], v)
+			makeMod(frameDB[k], v)
 		end
 	end
 end
@@ -270,13 +274,9 @@ function iLvLrOnItemUpdate()
 	for k ,v in pairs(slotDB) do
 		local iLevel = fetchIlvl(v, "player")
 		if iLevel then
-			if v == "ShirtSlot" or v == "TabardSlot" then
-				-- Do Nothing
-			else
-				makeIlvl(frameDB[k], v)
-				makeDurability(frameDB[k], v)
-				makeMod(frameDB[k], v)
-			end
+			makeIlvl(frameDB[k], v)
+			makeDurability(frameDB[k], v)
+			makeMod(frameDB[k], v)
 		else
 			if iLvlFrames[v] then
 				iLvlFrames[v]:Hide()
@@ -309,11 +309,7 @@ function iLvLrOnModUpdate()
 	for k ,v in pairs(slotDB) do
 		local iLevel = fetchIlvl(v, "player")
 		if iLevel then
-			if v == "ShirtSlot" or v == "TabardSlot" then
-				-- Do Nothing
-			else
-				makeMod(frameDB[k], v)
-			end
+			makeMod(frameDB[k], v)
 		else
 			if iModFrames[v] then
 				iModFrames[v]:Hide()
@@ -427,7 +423,10 @@ end
 
 function makeIlvl(frame, slotName)
 	--print("in makeText")
-	iAvg, iEqAvg,iAvgPvp = GetAverageItemLevel()
+	-- Use the same average the character pane shows (PaperDollFrame.lua):
+	-- the equipped average, raised to any minimum item level, rounded down.
+	local _, avgEquipped = GetAverageItemLevel()
+	iEqAvg = floor(math.max(C_PaperDollInfo.GetMinItemLevel() or 0, avgEquipped))
 	
 	local iLvl = iLvlFrames[slotName]
 
@@ -457,7 +456,7 @@ function makeIlvl(frame, slotName)
 
 	--print("Slot " .. slotName .. ": ilvl :")
 	--print(iLevel)
-	if iColourState == true then
+	if iColorState == true then
 		if iLevel <= iEqAvg - 10 then
 			iLvl.text:SetFormattedText("|cffff0000%i|r", iLevel)
 		elseif iLevel >= iEqAvg + 10 then
@@ -465,7 +464,7 @@ function makeIlvl(frame, slotName)
 		else
 			iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 		end
-	elseif iColourState == false then
+	elseif iColorState == false then
 		iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 	end
 
@@ -496,6 +495,7 @@ function makeDurability(frame, slot)
 		isValid = iDuraText:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
 		iDuraText:SetPoint("CENTER", iDura, "CENTER", 0, 0)
 		iDura.text = iDuraText
+		iDuraFrames[slot] = iDura
 		itemDurability, itemMaxDurability = fetchDura(slot, "player")
 	else
 		itemDurability, itemMaxDurability = fetchDura(slot, "player")
@@ -509,19 +509,20 @@ function makeDurability(frame, slot)
 			if itemDurabilityPercentage > 25 then
 				iDura.text:SetFormattedText("|cff00ff00%i%%|r", itemDurabilityPercentage)
 				elseif itemDurabilityPercentage > 0 and itemDurabilityPercentage <= 25 then
-				iDura.text:SetFormattedText("|cff00ffff%i%%|r", itemDurabilityPercentage)
+				iDura.text:SetFormattedText("|cffffff00%i%%|r", itemDurabilityPercentage)
 			elseif itemDurabilityPercentage == 0 then
 				iDura.text:SetFormattedText("|cffff0000%i%%|r", itemDurabilityPercentage)
 			end
 		else
 			iDura.text:SetFormattedText("")
 		end
-		iDuraFrames[slot] = iDura
 	end
 	
-    if iDuraState == true then
-    	iDura:Show()
-    end
+	if iDuraState == true then
+		iDura:Show()
+	else
+		iDura:Hide()
+	end
 end
 
 function makeMod(frame, slot)
