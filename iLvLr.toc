@@ -13,4 +13,4 @@ Settings.lua
 ItemInfo.lua
 Enchants.lua
 Display.lua
-iLvLr.lua
+Core.lua

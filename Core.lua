@@ -1,6 +1,6 @@
 -- Title: iLvLr
 -- Author: JerichoHM, LownIgnitus
--- Desc: iLvL identifier
+-- Desc: Startup and event handling; loaded last so every other file is ready
 
 -- WoW passes every file listed in the TOC the addon's folder name and one
 -- private table (ns) shared by all of those files.
