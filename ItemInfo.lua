@@ -11,19 +11,6 @@ function ns.fetchAverageIlvl()
 	return floor(math.max(C_PaperDollInfo.GetMinItemLevel() or 0, avgEquipped))
 end
 
-function ns.fetchProfs()
-	local prof1, prof2 = GetProfessions()
-	local profs = {prof1, prof2}
-	local profIDs = {}
-	
-	for k, v in pairs(profs) do
-		local _,_,_,_,_,_,skillID = GetProfessionInfo(v)
-		tinsert(profIDs, skillID)
-	end
-	
-	return profIDs
-end
-
 function ns.fetchIlvl(slotName, unit)
 	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	

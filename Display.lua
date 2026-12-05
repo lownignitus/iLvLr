@@ -147,7 +147,6 @@ function ns.makeMod(frame, slot, side)
 	local foundGems, numSockets, isEnchanted, canEnchant
 	local iMod   = {}
 	iMod = iModFrames[slot]
-	local iLevel = ns.fetchIlvl(slot, "player")
 	if not iMod then
 		iMod = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		
@@ -165,7 +164,7 @@ function ns.makeMod(frame, slot, side)
 
 	foundGems = ns.fetchGem(slot)
 	numSockets = ns.fetchSocketCount(slot)
-	canEnchant, isEnchanted = ns.getEnchantStatus(slot, iLevel)
+	canEnchant, isEnchanted = ns.getEnchantStatus(slot)
 
 	isEnchanted = tonumber(isEnchanted)
 		

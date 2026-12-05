@@ -1,6 +1,6 @@
 -- Title: iLvLr
 -- Author: JerichoHM, LownIgnitus
--- Desc: Slot and spec data tables shared by the other files
+-- Desc: Slot data tables shared by the other files
 
 local addonName, ns = ...
 
@@ -26,50 +26,18 @@ ns.slots = {
 	{ name = "Trinket1Slot",      button = CharacterTrinket1Slot,      side = "right" },
 }
 
-ns.isEnchantable = {"ShoulderSlot",
-					"BackSlot",
-					"ChestSlot",
-					"MainHandSlot",
-					"SecondaryHandSlot",
-					"LegsSlot",
-					"FeetSlot"
-					}
-
-ns.isEnchantableWoD = {"NeckSlot",
-							"ShoulderSlot",
-							"BackSlot",
-							"HandsSlot",
-							"MainHandSlot",
-							"Finger0Slot",
-							"Finger1Slot"
-							}
-
-ns.isEnchantableBfA = {"HandsSlot",
-							"MainHandSlot",
-							"SecondaryHandSlot",
-							"Finger0Slot",
-							"Finger1Slot"
-							}
-
-ns.isEnchantableSL = {"BackSlot",
-							"ChestSlot",
-							"WristSlot",
-							"MainHandSlot",
-							"HandsSlot",
-							"FeetSlot",
-							"Finger0Slot",
-							"Finger1Slot"
-							}
-
-ns.dualWield = {251, -- Frost DK
-					577, -- Havoc
-					581, -- Vengeance
-					103, -- Feral
-					268, -- Brewmaster
-					296, -- Windwalker
-					259, -- Assassination
-					260, -- Outlaw
-					261, -- Subtlety
-					263, -- Enhancement
-					72, -- Fury
-					}
+-- Slots that take a permanent enchant in the current expansion (Midnight).
+-- No API reports this, so update the list when an expansion changes it.
+-- Legs take armor kits (Leatherworking) or spellthread (Tailoring). The
+-- off-hand counts only when it holds a weapon (checked in Enchants.lua).
+ns.enchantSlots = {
+	HeadSlot          = true,
+	ShoulderSlot      = true,
+	ChestSlot         = true,
+	LegsSlot          = true,
+	FeetSlot          = true,
+	Finger0Slot       = true,
+	Finger1Slot       = true,
+	MainHandSlot      = true,
+	SecondaryHandSlot = true,
+}
