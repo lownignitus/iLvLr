@@ -44,18 +44,6 @@ function ns.iLvLrVariableCheck()
 	else
 	-- do nothing
 	end
-
-	if iRelicState == nil then
-		iRelicState = true
-	elseif iRelicState == "enabled" or iRelicState == "disabled" then 
-		if iRelicState == "enabled" then
-			iRelicState = true
-		elseif  iRelicState == "disabled" then
-			iRelicState = false
-		end
-	else
-		-- do nothing
-	end
 end
 
 function SlashCmdList.ILVLR(msg)
