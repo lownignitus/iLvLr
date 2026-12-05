@@ -165,7 +165,7 @@ end
 ns.f = CreateFrame("Frame", "iLvLrmain", CharacterFrame, "BackdropTemplate")
 ns.f:SetScript("OnShow", function(self)
 	--print("ILvLrOnLoad call @showpaperdoll")
-	iLvLrOnLoad()
+	ns.iLvLrOnLoad()
 end)
 				
 function iLvLrMain()
@@ -199,7 +199,7 @@ function SlashCmdList.ILVLR(msg)
 			iColorState = true
 			print("ilvl color turned |cff00ff00on|r!")
 		end
-		iLvLrOnItemUpdate()
+		ns.iLvLrOnItemUpdate()
 	else
 		print("Thank you for using " .. addonName)
 		print("Version: " .. VERSION)
@@ -229,9 +229,9 @@ function iLvLrOnEvent(self, event, what)
 		iLvLrFrame:UnregisterEvent("BAG_UPDATE_DELAYED")
 		if not InCombatLockdown() then
 			--print("Equipment Update")
-			iLvLrOnItemUpdate()
-			iLvLrOnDuraUpdate()
-			iLvLrOnModUpdate()
+			ns.iLvLrOnItemUpdate()
+			ns.iLvLrOnDuraUpdate()
+			ns.iLvLrOnModUpdate()
 			iLvLrFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 		else
 			iLvLrFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -239,40 +239,40 @@ function iLvLrOnEvent(self, event, what)
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		--print("Equipment Update")
 		iLvLrFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
-		iLvLrOnItemUpdate()
-		iLvLrOnModUpdate()
+		ns.iLvLrOnItemUpdate()
+		ns.iLvLrOnModUpdate()
 		iLvLrFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 	elseif event == "SOCKET_INFO_UPDATE" or event == "ITEM_UPGRADE_MASTER_UPDATE" then
 		--print("Gem Change/Upgrade Update")
-		iLvLrOnItemUpdate()
-		iLvLrOnModUpdate()
+		ns.iLvLrOnItemUpdate()
+		ns.iLvLrOnModUpdate()
 	elseif event == "UPDATE_INVENTORY_DURABILITY" then
 		--print("Durability Update")
-		iLvLrOnDuraUpdate()
+		ns.iLvLrOnDuraUpdate()
 	end
 end
 
-function iLvLrOnLoad()
+function ns.iLvLrOnLoad()
 	--print("in OnLoad")
 	for k ,v in pairs(slotDB) do
 		--print("k: " .. k .. ", v: " .. v)
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			makeIlvl(frameDB[k], v)
-			makeDurability(frameDB[k], v)
-			makeMod(frameDB[k], v)
+			ns.makeIlvl(frameDB[k], v)
+			ns.makeDurability(frameDB[k], v)
+			ns.makeMod(frameDB[k], v)
 		end
 	end
 end
 
-function iLvLrOnItemUpdate()
+function ns.iLvLrOnItemUpdate()
 	--print("in OnItemUpdate")
 	for k ,v in pairs(slotDB) do
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			makeIlvl(frameDB[k], v)
-			makeDurability(frameDB[k], v)
-			makeMod(frameDB[k], v)
+			ns.makeIlvl(frameDB[k], v)
+			ns.makeDurability(frameDB[k], v)
+			ns.makeMod(frameDB[k], v)
 		else
 			if iLvlFrames[v] then
 				iLvlFrames[v]:Hide()
@@ -287,12 +287,12 @@ function iLvLrOnItemUpdate()
 	end
 end
 
-function iLvLrOnDuraUpdate()
+function ns.iLvLrOnDuraUpdate()
 	--print("in OnDuraUpdate")
 	for k ,v in pairs(slotDB) do
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			makeDurability(frameDB[k], v)
+			ns.makeDurability(frameDB[k], v)
 		else
 			if iDuraFrames[v] then
 				iDuraFrames[v]:Hide()
@@ -301,11 +301,11 @@ function iLvLrOnDuraUpdate()
 	end
 end
 
-function iLvLrOnModUpdate()
+function ns.iLvLrOnModUpdate()
 	for k ,v in pairs(slotDB) do
 		local iLevel = ns.fetchIlvl(v, "player")
 		if iLevel then
-			makeMod(frameDB[k], v)
+			ns.makeMod(frameDB[k], v)
 		else
 			if iModFrames[v] then
 				iModFrames[v]:Hide()
@@ -396,7 +396,7 @@ function ns.fetchChant(slotName)
 	end
 end
 
-function makeIlvl(frame, slotName)
+function ns.makeIlvl(frame, slotName)
 	--print("in makeText")
 	-- Use the same average the character pane shows (PaperDollFrame.lua):
 	-- the equipped average, raised to any minimum item level, rounded down.
@@ -448,7 +448,7 @@ function makeIlvl(frame, slotName)
 	iLvl:Show()
 end
 
-function makeDurability(frame, slot)
+function ns.makeDurability(frame, slot)
 	--print("in makeDurability")
 	local iDura = iDuraFrames[slot]
 	if not iDura then
@@ -500,7 +500,7 @@ function makeDurability(frame, slot)
 	end
 end
 
-function makeMod(frame, slot)
+function ns.makeMod(frame, slot)
 	--print("in makeMod")
 	local profIDs = ns.fetchProfs() -- 164 Blacksmith, 333 Enchanting, 202 Engineer, 182 Herbalism, 186 Mining, 393 Skining, 197 Tailoring
 	local foundGems, numSockets, isEnchanted, canEnchant
