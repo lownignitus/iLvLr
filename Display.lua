@@ -25,68 +25,41 @@ local function placeMarker(marker, kind, frame, side)
 	marker:SetPoint(a.point, frame, a.point, a[side][1], a[side][2])
 end
 
-function ns.iLvLrOnLoad()
-	--print("in OnLoad")
+-- Hides every marker drawn on a slot. Used when the slot is empty.
+local function hideSlot(name)
+	if iLvlFrames[name] then
+		iLvlFrames[name]:Hide()
+	end
+	if iDuraFrames[name] then
+		iDuraFrames[name]:Hide()
+	end
+	if iModFrames[name] then
+		iModFrames[name]:Hide()
+	end
+end
+
+-- Redraws every marker (item level, durability, enchant/gem) on every slot,
+-- and hides the markers of empty slots.
+function ns.updateAll()
 	for _, slot in ipairs(ns.slots) do
-		local v = slot.name
-		--print("k: " .. k .. ", v: " .. v)
-		local iLevel = ns.fetchIlvl(v, "player")
-		if iLevel then
-			ns.makeIlvl(slot.button, v, slot.side)
-			ns.makeDurability(slot.button, v, slot.side)
-			ns.makeMod(slot.button, v, slot.side)
+		if ns.fetchIlvl(slot.name, "player") then
+			ns.makeIlvl(slot.button, slot.name, slot.side)
+			ns.makeDurability(slot.button, slot.name, slot.side)
+			ns.makeMod(slot.button, slot.name, slot.side)
+		else
+			hideSlot(slot.name)
 		end
 	end
 end
 
-function ns.iLvLrOnItemUpdate()
-	--print("in OnItemUpdate")
+-- Redraws only the durability markers. Durability changes on their own
+-- (damage, repairs), so this skips the full pass for them.
+function ns.updateDurability()
 	for _, slot in ipairs(ns.slots) do
-		local v = slot.name
-		local iLevel = ns.fetchIlvl(v, "player")
-		if iLevel then
-			ns.makeIlvl(slot.button, v, slot.side)
-			ns.makeDurability(slot.button, v, slot.side)
-			ns.makeMod(slot.button, v, slot.side)
-		else
-			if iLvlFrames[v] then
-				iLvlFrames[v]:Hide()
-			end
-			if iDuraFrames[v] then
-				iDuraFrames[v]:Hide()
-			end
-			if iModFrames[v] then
-				iModFrames[v]:Hide()
-			end
-		end
-	end
-end
-
-function ns.iLvLrOnDuraUpdate()
-	--print("in OnDuraUpdate")
-	for _, slot in ipairs(ns.slots) do
-		local v = slot.name
-		local iLevel = ns.fetchIlvl(v, "player")
-		if iLevel then
-			ns.makeDurability(slot.button, v, slot.side)
-		else
-			if iDuraFrames[v] then
-				iDuraFrames[v]:Hide()
-			end
-		end
-	end
-end
-
-function ns.iLvLrOnModUpdate()
-	for _, slot in ipairs(ns.slots) do
-		local v = slot.name
-		local iLevel = ns.fetchIlvl(v, "player")
-		if iLevel then
-			ns.makeMod(slot.button, v, slot.side)
-		else
-			if iModFrames[v] then
-				iModFrames[v]:Hide()
-			end
+		if ns.fetchIlvl(slot.name, "player") then
+			ns.makeDurability(slot.button, slot.name, slot.side)
+		elseif iDuraFrames[slot.name] then
+			iDuraFrames[slot.name]:Hide()
 		end
 	end
 end

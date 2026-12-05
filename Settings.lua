@@ -78,7 +78,7 @@ function SlashCmdList.ILVLR(msg)
 			iColorState = true
 			print("ilvl color turned |cff00ff00on|r!")
 		end
-		ns.iLvLrOnItemUpdate()
+		ns.updateAll()
 	else
 		print("Thank you for using " .. addonName)
 		print("Version: " .. VERSION)

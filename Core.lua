@@ -8,8 +8,7 @@ local addonName, ns = ...
 
 ns.f = CreateFrame("Frame", nil, CharacterFrame, "BackdropTemplate")
 ns.f:SetScript("OnShow", function(self)
-	--print("ILvLrOnLoad call @showpaperdoll")
-	ns.iLvLrOnLoad()
+	ns.updateAll()
 end)
 				
 function ns.iLvLrMain()
@@ -36,9 +35,7 @@ function ns.iLvLrOnEvent(self, event, what)
 		ns.eventFrame:UnregisterEvent("BAG_UPDATE_DELAYED")
 		if not InCombatLockdown() then
 			--print("Equipment Update")
-			ns.iLvLrOnItemUpdate()
-			ns.iLvLrOnDuraUpdate()
-			ns.iLvLrOnModUpdate()
+			ns.updateAll()
 			ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 		else
 			ns.eventFrame:RegisterEvent("PLAYER_REGEN_ENABLED")
@@ -46,16 +43,14 @@ function ns.iLvLrOnEvent(self, event, what)
 	elseif event == "PLAYER_REGEN_ENABLED" then
 		--print("Equipment Update")
 		ns.eventFrame:UnregisterEvent("PLAYER_REGEN_ENABLED")
-		ns.iLvLrOnItemUpdate()
-		ns.iLvLrOnModUpdate()
+		ns.updateAll()
 		ns.eventFrame:RegisterEvent("PLAYER_EQUIPMENT_CHANGED")
 	elseif event == "SOCKET_INFO_UPDATE" or event == "ITEM_UPGRADE_MASTER_UPDATE" then
 		--print("Gem Change/Upgrade Update")
-		ns.iLvLrOnItemUpdate()
-		ns.iLvLrOnModUpdate()
+		ns.updateAll()
 	elseif event == "UPDATE_INVENTORY_DURABILITY" then
 		--print("Durability Update")
-		ns.iLvLrOnDuraUpdate()
+		ns.updateDurability()
 	end
 end
 
