@@ -11,4 +11,5 @@
 Data.lua
 Settings.lua
 ItemInfo.lua
+Enchants.lua
 iLvLr.lua
