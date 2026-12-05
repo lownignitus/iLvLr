@@ -9,6 +9,6 @@
 ## X-Contact: https://twitter.com/lownignitus
 ## Notes: Tool to help gearing a character
 ## Dependancies:
-## SavedVariablesPerCharacter: iLvLrSettings, iDuraState, iColourState, iRelicState
+## SavedVariablesPerCharacter: iLvLrSettings, iDuraState, iColorState, iColourState, iRelicState
 
 iLvLr.lua

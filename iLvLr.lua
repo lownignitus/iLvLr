@@ -134,13 +134,20 @@ function iLvLrVariableCheck()
 		iDuraToggle(iDuraState)
 	end
 
-	if iColourState == nil then
-		iColourState = true
-	elseif iColourState == "enabled" or iColourState == "disabled" then 
-		if iColourState == "enabled" then
-			iColourState = true
-		elseif  iColourState == "disabled" then
-			iColourState = false
+	-- Migrate the old spelling. iColourState stays listed in the TOC so its
+	-- saved value still loads here; clearing it stops WoW saving it again.
+	if iColorState == nil and iColourState ~= nil then
+		iColorState = iColourState
+	end
+	iColourState = nil
+
+	if iColorState == nil then
+		iColorState = true
+	elseif iColorState == "enabled" or iColorState == "disabled" then 
+		if iColorState == "enabled" then
+			iColorState = true
+		elseif  iColorState == "disabled" then
+			iColorState = false
 		end
 	else
 	-- do nothing
@@ -187,13 +194,13 @@ function SlashCmdList.ILVLR(msg)
 			iDuraToggle(iDuraState)
 			print("Durability turned |cff00ff00on|r!")
 		end
-	elseif msg == "colour" then
-		if iColourState == true then
-			iColourState = false
-			print("ilvl colour turned |cffff0000off|r!")
-		elseif iColourState == false then
-			iColourState = true
-			print("ilvl colour turned |cff00ff00on|r!")
+	elseif msg == "color" or msg == "colour" then -- "colour" kept for existing users
+		if iColorState == true then
+			iColorState = false
+			print("ilvl color turned |cffff0000off|r!")
+		elseif iColorState == false then
+			iColorState = true
+			print("ilvl color turned |cff00ff00on|r!")
 		end
 	else
 		print("Thank you for using " .. Title)
@@ -201,7 +208,7 @@ function SlashCmdList.ILVLR(msg)
 		print("Author: |cffffcc00JerichoHM|r / Maintainer: |cffDA70D6LownIgnitus|r")
 		print("Slash Commands are listed below and start with /iLvLr")
 		print("      durability - Disables or Enables the durability tracker")
-		print("      colour - Disables colouring ilvl by +/- avg")
+		print("      color - Disables coloring ilvl by +/- avg")
 	end
 end
 
@@ -444,7 +451,7 @@ function makeIlvl(frame, slotName)
 
 	--print("Slot " .. slotName .. ": ilvl :")
 	--print(iLevel)
-	if iColourState == true then
+	if iColorState == true then
 		if iLevel <= iEqAvg - 10 then
 			iLvl.text:SetFormattedText("|cffff0000%i|r", iLevel)
 		elseif iLevel >= iEqAvg + 10 then
@@ -452,7 +459,7 @@ function makeIlvl(frame, slotName)
 		else
 			iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 		end
-	elseif iColourState == false then
+	elseif iColorState == false then
 		iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 	end
 
