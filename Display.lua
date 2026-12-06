@@ -1,14 +1,20 @@
 -- Title: iLvLr
 -- Author: JerichoHM, LownIgnitus
--- Desc: Draws item level, durability and enchant/gem markers on the character pane
+-- Desc: Draws item level, durability and enchant/gem markers on the character and inspect panes
 
 local addonName, ns = ...
 
--- Frames already created for each slot, reused on every redraw. These are
--- local to this file: only the drawing code below touches them.
-local iLvlFrames   = {}
-local iDuraFrames  = {}
-local iModFrames   = {}
+-- The panes iLvLr draws on. Each has the unit whose gear it shows, the
+-- prefix of its slot button names (CharacterHeadSlot, InspectHeadSlot),
+-- whether it shows durability (only readable for the player), and the
+-- marker frames already created for each slot, reused on every redraw.
+-- The inspect pane's unit is set each time an inspect is drawn.
+local panes = {
+	character = { unit = "player", prefix = "Character", showDurability = true,
+		ilvl = {}, dura = {}, mod = {} },
+	inspect   = { unit = nil,      prefix = "Inspect",   showDurability = false,
+		ilvl = {}, dura = {}, mod = {} },
+}
 
 -- Where each marker sits relative to its slot button, by side of the pane:
 -- the anchor point, then x and y offsets for left, right and bottom slots.
@@ -23,50 +29,60 @@ local function placeMarker(marker, kind, frame, side)
 	marker:SetPoint(a.point, frame, a.point, a[side][1], a[side][2])
 end
 
--- Hides every marker drawn on a slot. Used when the slot is empty.
-local function hideSlot(name)
-	if iLvlFrames[name] then
-		iLvlFrames[name]:Hide()
+-- Hides every marker drawn on a slot of a pane. Used when the slot is empty.
+local function hideSlot(pane, name)
+	if pane.ilvl[name] then
+		pane.ilvl[name]:Hide()
 	end
-	if iDuraFrames[name] then
-		iDuraFrames[name]:Hide()
+	if pane.dura[name] then
+		pane.dura[name]:Hide()
 	end
-	if iModFrames[name] then
-		iModFrames[name]:Hide()
+	if pane.mod[name] then
+		pane.mod[name]:Hide()
 	end
 end
 
--- Redraws every marker (item level, durability, enchant/gem) on every slot,
--- and hides the markers of empty slots.
-function ns.updateAll()
-	local avgIlvl = ns.fetchAverageIlvl()
+-- Redraws every marker on every slot of a pane, with item levels colored
+-- against avgIlvl, and hides the markers of empty slots. Slot buttons are
+-- looked up by name here, because the inspect pane's buttons only exist
+-- once Blizzard has loaded its inspect UI.
+local function updatePane(pane, avgIlvl)
 	for _, slot in ipairs(ns.slots) do
-		local iLevel = ns.fetchIlvl(slot.name, "player")
+		local button = _G[pane.prefix .. slot.name]
+		local iLevel = ns.fetchIlvl(slot.name, pane.unit)
 		if iLevel then
-			ns.makeIlvl(slot.button, slot.name, slot.side, iLevel, avgIlvl)
-			ns.makeDurability(slot.button, slot.name, slot.side)
-			ns.makeMod(slot.button, slot.name, slot.side)
+			ns.makeIlvl(pane, button, slot.name, slot.side, iLevel, avgIlvl)
+			if pane.showDurability then
+				ns.makeDurability(pane, button, slot.name, slot.side)
+			end
+			ns.makeMod(pane, button, slot.name, slot.side)
 		else
-			hideSlot(slot.name)
+			hideSlot(pane, slot.name)
 		end
 	end
 end
 
--- Redraws only the durability markers. Durability changes on their own
--- (damage, repairs), so this skips the full pass for them.
+-- Redraws the character pane.
+function ns.updateAll()
+	updatePane(panes.character, ns.fetchAverageIlvl())
+end
+
+-- Redraws only the character pane's durability markers. Durability changes
+-- on its own (damage, repairs), so this skips the full pass for them.
 function ns.updateDurability()
+	local pane = panes.character
 	for _, slot in ipairs(ns.slots) do
-		if ns.fetchIlvl(slot.name, "player") then
-			ns.makeDurability(slot.button, slot.name, slot.side)
-		elseif iDuraFrames[slot.name] then
-			iDuraFrames[slot.name]:Hide()
+		if ns.fetchIlvl(slot.name, pane.unit) then
+			ns.makeDurability(pane, _G[pane.prefix .. slot.name], slot.name, slot.side)
+		elseif pane.dura[slot.name] then
+			pane.dura[slot.name]:Hide()
 		end
 	end
 end
 
 -- Draws a slot's item level, colored against avgIlvl (see fetchAverageIlvl).
-function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
-	local iLvl = iLvlFrames[slotName]
+function ns.makeIlvl(pane, frame, slotName, side, iLevel, avgIlvl)
+	local iLvl = pane.ilvl[slotName]
 
 	if not iLvl then
 		iLvl = CreateFrame("Frame", nil, frame, "BackdropTemplate")
@@ -94,13 +110,13 @@ function ns.makeIlvl(frame, slotName, side, iLevel, avgIlvl)
 		iLvl.text:SetFormattedText("|cffffffff%i|r", iLevel)
 	end
 
-	iLvlFrames[slotName] = iLvl
+	pane.ilvl[slotName] = iLvl
 
 	iLvl:Show()
 end
 
-function ns.makeDurability(frame, slot, side)
-	local iDura = iDuraFrames[slot]
+function ns.makeDurability(pane, frame, slot, side)
+	local iDura = pane.dura[slot]
 	if not iDura then
 		iDura = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		
@@ -114,7 +130,7 @@ function ns.makeDurability(frame, slot, side)
 		iDuraText:SetFont("Fonts\\FRIZQT__.TTF", 13, "OUTLINE")
 		iDuraText:SetPoint("CENTER", iDura, "CENTER", 0, 0)
 		iDura.text = iDuraText
-		iDuraFrames[slot] = iDura
+		pane.dura[slot] = iDura
 	end
 
 	local itemDurability, itemMaxDurability = ns.fetchDura(slot)
@@ -143,10 +159,10 @@ function ns.makeDurability(frame, slot, side)
 	end
 end
 
-function ns.makeMod(frame, slot, side)
+function ns.makeMod(pane, frame, slot, side)
 	local foundGems, numSockets, isEnchanted, canEnchant
 	local iMod   = {}
-	iMod = iModFrames[slot]
+	iMod = pane.mod[slot]
 	if not iMod then
 		iMod = CreateFrame("Frame", nil, frame, "BackdropTemplate")
 		
@@ -162,9 +178,9 @@ function ns.makeMod(frame, slot, side)
 		iMod.text      = iModText
 	end	
 
-	foundGems = ns.fetchGem(slot, "player")
-	numSockets = ns.fetchSocketCount(slot, "player")
-	canEnchant, isEnchanted = ns.getEnchantStatus(slot, "player")
+	foundGems = ns.fetchGem(slot, pane.unit)
+	numSockets = ns.fetchSocketCount(slot, pane.unit)
+	canEnchant, isEnchanted = ns.getEnchantStatus(slot, pane.unit)
 
 	isEnchanted = tonumber(isEnchanted)
 		
@@ -194,13 +210,14 @@ function ns.makeMod(frame, slot, side)
 		iMod.text:SetFormattedText("")
 	end
 		
-	iModFrames[slot] = iMod
+	pane.mod[slot] = iMod
 		
 	iMod:Show()
 end
 
+-- Shows or hides the durability markers. Only the character pane has them.
 function ns.iDuraToggle(state)
-	for k, v in pairs(iDuraFrames) do
+	for k, v in pairs(panes.character.dura) do
 		if state == true then
 			v:Show()
 		elseif state == false then
