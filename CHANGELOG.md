@@ -1,5 +1,15 @@
 # iLvLr Changelog
 
+## [3.2.0] - December 06, 2026
+
+### New Features
+
+- Put About first and markers last in the options page ([2ed365a](https://github.com/rdephillip/iLvLr/commit/2ed365afbf50c825a12baf17c681224565bd7877))
+- Explain the markers in the options page ([2d40562](https://github.com/rdephillip/iLvLr/commit/2d405620c5c4db51235ee8013b86255f46d9999d))
+- Open the options page from /ilvlr ([9a25a08](https://github.com/rdephillip/iLvLr/commit/9a25a08005d943d9399a710750a861348a16a115))
+- Show slash commands, version and authors in the options page ([fd3a624](https://github.com/rdephillip/iLvLr/commit/fd3a62477688f52ba9e8c7ca6bbba8009fd0ce2c))
+- Add an iLvLr page to the game's AddOns options ([bb6b2d0](https://github.com/rdephillip/iLvLr/commit/bb6b2d0a48f04c83ebefcc7efafb8bba389fc013))
+
 ## [3.1.0] - December 05, 2026
 
 ### New Features
