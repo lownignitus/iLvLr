@@ -4,11 +4,34 @@
 
 local addonName, ns = ...
 
+-- The TOC is the only place the version and authors are kept.
+local VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version")
+local AUTHORS = C_AddOns.GetAddOnMetadata(addonName, "Author")
+
+-- Mixin for iLvLrOptionsTextTemplate (Options.xml). The Settings list calls
+-- Init with the initializer each time it shows the line. XML can only name
+-- a global mixin, so this is one of iLvLr's few globals.
+iLvLrOptionsTextMixin = {}
+
+function iLvLrOptionsTextMixin:Init(initializer)
+	self.Text:SetText(initializer.data.text)
+end
+
+local function addHeader(layout, text)
+	layout:AddInitializer(CreateSettingsListSectionHeaderInitializer(text))
+end
+
+local function addText(layout, text)
+	layout:AddInitializer(Settings.CreateElementInitializer("iLvLrOptionsTextTemplate", { text = text }))
+end
+
 -- Builds the options page. Runs on ADDON_LOADED after iLvLrVariableCheck,
 -- because each checkbox is bound to a key in iLvLrDB, which only exists
 -- once the client has loaded the saved variables.
 function ns.createOptionsPanel()
-	local category = Settings.RegisterVerticalLayoutCategory(addonName)
+	local category, layout = Settings.RegisterVerticalLayoutCategory(addonName)
+
+	addHeader(layout, "Display")
 
 	-- An addon setting reads and writes ns.db[key] directly; the callback
 	-- applies the change to the pane, like the matching slash command.
@@ -27,6 +50,15 @@ function ns.createOptionsPanel()
 	end)
 	Settings.CreateCheckbox(category, color,
 		"Show item levels 10 or more below your average item level in red, and 10 or more above it in green.")
+
+	addHeader(layout, "Slash commands")
+	addText(layout, "/ilvlr  opens this page")
+	addText(layout, "/ilvlr durability  turns durability on or off")
+	addText(layout, "/ilvlr color  turns item level colors on or off")
+
+	addHeader(layout, "About")
+	addText(layout, "Version: " .. VERSION)
+	addText(layout, "Authors: " .. AUTHORS)
 
 	Settings.RegisterAddOnCategory(category)
 end
