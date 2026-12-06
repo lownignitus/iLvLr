@@ -45,6 +45,7 @@ function ns.iLvLrOnEvent(self, event, what)
 		if what == addonName then
 			ns.eventFrame:UnregisterEvent("ADDON_LOADED")
 			ns.iLvLrVariableCheck()
+			ns.createOptionsPanel()
 		end
 	elseif event == "PLAYER_EQUIPMENT_CHANGED"
 		or event == "PLAYER_AVG_ITEM_LEVEL_UPDATE"
