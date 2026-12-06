@@ -8,8 +8,9 @@ local addonName, ns = ...
 -- Returns canEnchant (true or false) and isEnchanted (the enchant ID as read
 -- from the link, 0 for none, or nil when the slot cannot be enchanted).
 -- Enchants are only expected at max level: below it, no slot is checked.
-function ns.getEnchantStatus(slot)
-	if UnitLevel("player") < GetMaxLevelForPlayerExpansion() then
+-- unit is whose gear to check ("player", or an inspected player).
+function ns.getEnchantStatus(slot, unit)
+	if UnitLevel(unit) < GetMaxLevelForPlayerExpansion() then
 		return false, nil
 	end
 	if not ns.enchantSlots[slot] then
@@ -19,7 +20,7 @@ function ns.getEnchantStatus(slot)
 	-- The off-hand takes a weapon enchant only when it holds a weapon, not a
 	-- shield or held item. classID is a number, so this works in any locale.
 	if slot == "SecondaryHandSlot" then
-		local itemID = GetInventoryItemID("player", C_PaperDollInfo.GetInventorySlotInfo(slot))
+		local itemID = GetInventoryItemID(unit, C_PaperDollInfo.GetInventorySlotInfo(slot))
 		if not itemID then
 			return false, nil
 		end
@@ -29,5 +30,5 @@ function ns.getEnchantStatus(slot)
 		end
 	end
 
-	return true, ns.fetchChant(slot)
+	return true, ns.fetchChant(slot, unit)
 end

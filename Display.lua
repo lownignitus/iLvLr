@@ -162,9 +162,9 @@ function ns.makeMod(frame, slot, side)
 		iMod.text      = iModText
 	end	
 
-	foundGems = ns.fetchGem(slot)
-	numSockets = ns.fetchSocketCount(slot)
-	canEnchant, isEnchanted = ns.getEnchantStatus(slot)
+	foundGems = ns.fetchGem(slot, "player")
+	numSockets = ns.fetchSocketCount(slot, "player")
+	canEnchant, isEnchanted = ns.getEnchantStatus(slot, "player")
 
 	isEnchanted = tonumber(isEnchanted)
 		

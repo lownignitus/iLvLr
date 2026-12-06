@@ -34,14 +34,14 @@ function ns.fetchDura(slotName)
 	end
 end
 
-function ns.fetchSocketCount(slotName)
-	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
+function ns.fetchSocketCount(slotName, unit)
+	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
 
 	return C_Item.GetItemNumSockets(itemLink)
 end
 
-function ns.fetchGem(slotName)
-	local itemLink  = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
+function ns.fetchGem(slotName, unit)
+	local itemLink  = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local foundGems = 0
 
 	for i = 1, C_Item.GetItemNumSockets(itemLink) do
@@ -54,8 +54,8 @@ function ns.fetchGem(slotName)
 	return foundGems
 end
 
-function ns.fetchChant(slotName)
-	local itemLink = GetInventoryItemLink("player", C_PaperDollInfo.GetInventorySlotInfo(slotName))
+function ns.fetchChant(slotName, unit)
+	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local _, linkOptions = LinkUtil.ExtractLink(itemLink)
 	local _, enchantId = strsplit(":", linkOptions)
 
