@@ -20,7 +20,14 @@ function ns.iLvLrMain()
 	ns.eventFrame:RegisterEvent("ITEM_UPGRADE_MASTER_UPDATE")
 	ns.eventFrame:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
 	ns.eventFrame:RegisterEvent("ENCHANT_SPELL_COMPLETED")
+	ns.eventFrame:RegisterEvent("INSPECT_READY")
 	ns.eventFrame:SetScript("OnEvent", ns.iLvLrOnEvent)
+
+	-- Blizzard loads its inspect UI the first time someone is inspected.
+	-- Once it exists, clear iLvLr's inspect markers whenever it closes.
+	EventUtil.ContinueOnAddOnLoaded("Blizzard_InspectUI", function()
+		InspectFrame:HookScript("OnHide", ns.hideInspect)
+	end)
 end
 
 -- Several of the events below can fire in the same frame for one gear
@@ -53,6 +60,14 @@ function ns.iLvLrOnEvent(self, event, what)
 		or event == "ITEM_UPGRADE_MASTER_UPDATE"
 		or event == "ENCHANT_SPELL_COMPLETED" then
 		queueRedraw()
+	elseif event == "INSPECT_READY" then
+		-- what is the GUID of the player whose data arrived. Other addons can
+		-- request inspects too, so only draw for the player the inspect frame
+		-- shows, the same check Blizzard's inspect frame makes.
+		local unit = InspectFrame and InspectFrame.unit
+		if unit and UnitGUID(unit) == what then
+			ns.updateInspect(unit)
+		end
 	elseif event == "UPDATE_INVENTORY_DURABILITY" then
 		ns.updateDurability()
 	end

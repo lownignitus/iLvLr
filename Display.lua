@@ -67,6 +67,22 @@ function ns.updateAll()
 	updatePane(panes.character, ns.fetchAverageIlvl())
 end
 
+-- Redraws the inspect pane for unit, with item levels colored against that
+-- player's own average, rounded down like the character pane's.
+function ns.updateInspect(unit)
+	local pane = panes.inspect
+	pane.unit = unit
+	updatePane(pane, floor(C_PaperDollInfo.GetInspectItemLevel(unit)))
+end
+
+-- Hides every inspect marker, so the last player's markers are not shown
+-- for the next one before their data arrives.
+function ns.hideInspect()
+	for _, slot in ipairs(ns.slots) do
+		hideSlot(panes.inspect, slot.name)
+	end
+end
+
 -- Redraws only the character pane's durability markers. Durability changes
 -- on its own (damage, repairs), so this skips the full pass for them.
 function ns.updateDurability()
