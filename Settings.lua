@@ -4,9 +4,6 @@
 
 local addonName, ns = ...
 
--- The TOC is the only place the version and authors are kept.
-local VERSION = C_AddOns.GetAddOnMetadata(addonName, "Version")
-local AUTHORS = C_AddOns.GetAddOnMetadata(addonName, "Author")
 SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 
 -- Every setting, with the value a character starts with. A setting added
@@ -34,33 +31,26 @@ function ns.iLvLrVariableCheck()
 	end
 end
 
+-- Prints a setting's new state, in green for on and red for off.
+local function printToggled(label, on)
+	if on then
+		print(label .. " turned |cff00ff00on|r!")
+	else
+		print(label .. " turned |cffff0000off|r!")
+	end
+end
+
+-- /ilvlr opens the options page. The two toggles go through the page's
+-- settings, so the change is applied the same way as clicking a checkbox.
 function SlashCmdList.ILVLR(msg)
 	msg = strlower(msg)
 	if msg == "durability" then
-		if ns.db.durability == true then
-			ns.db.durability = false
-			ns.iDuraToggle(ns.db.durability)
-			print("Durability turned |cffff0000off|r!")
-		elseif ns.db.durability == false then
-			ns.db.durability = true
-			ns.iDuraToggle(ns.db.durability)
-			print("Durability turned |cff00ff00on|r!")
-		end
+		ns.settings.durability:SetValue(not ns.db.durability)
+		printToggled("Durability", ns.db.durability)
 	elseif msg == "color" or msg == "colour" then -- "colour" kept for existing users
-		if ns.db.color == true then
-			ns.db.color = false
-			print("ilvl color turned |cffff0000off|r!")
-		elseif ns.db.color == false then
-			ns.db.color = true
-			print("ilvl color turned |cff00ff00on|r!")
-		end
-		ns.updateAll()
+		ns.settings.color:SetValue(not ns.db.color)
+		printToggled("ilvl color", ns.db.color)
 	else
-		print("Thank you for using " .. addonName)
-		print("Version: " .. VERSION)
-		print("Authors: " .. AUTHORS)
-		print("Slash Commands are listed below and start with /iLvLr")
-		print("      durability - Disables or Enables the durability tracker")
-		print("      color - Disables coloring ilvl by +/- avg")
+		Settings.OpenToCategory(ns.optionsCategory:GetID())
 	end
 end

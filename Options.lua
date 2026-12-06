@@ -61,4 +61,9 @@ function ns.createOptionsPanel()
 	addText(layout, "Authors: " .. AUTHORS)
 
 	Settings.RegisterAddOnCategory(category)
+
+	-- Kept for the slash commands, which open this page and change these
+	-- settings through it so the checkboxes always match.
+	ns.optionsCategory = category
+	ns.settings = { durability = durability, color = color }
 end
