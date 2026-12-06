@@ -1,5 +1,16 @@
 # iLvLr Changelog
 
+## [3.3.0] - December 06, 2026
+
+### New Features
+
+- Show item levels and enchant/gem markers on the inspect frame ([2e620e2](https://github.com/rdephillip/iLvLr/commit/2e620e251cd4b36c16565a20fc791d3e3eb1d4bc))
+
+### Refactored
+
+- Draw per pane, with slot buttons looked up by name ([6335e09](https://github.com/rdephillip/iLvLr/commit/6335e09c65cff4e034b14327309ad72a8a1c14c2))
+- Pass the unit to the socket, gem and enchant readers ([6d8f653](https://github.com/rdephillip/iLvLr/commit/6d8f653224a988293b25376bdc1d078197f98a80))
+
 ## [3.2.0] - December 05, 2026
 
 ### New Features
