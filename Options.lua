@@ -31,6 +31,10 @@ end
 function ns.createOptionsPanel()
 	local category, layout = Settings.RegisterVerticalLayoutCategory(addonName)
 
+	addHeader(layout, "About")
+	addText(layout, "Version: " .. VERSION)
+	addText(layout, "Authors: " .. AUTHORS)
+
 	addHeader(layout, "Display")
 
 	-- An addon setting reads and writes ns.db[key] directly; the callback
@@ -51,21 +55,17 @@ function ns.createOptionsPanel()
 	Settings.CreateCheckbox(category, color,
 		"Show item levels 10 or more below your average item level in red, and 10 or more above it in green.")
 
+	addHeader(layout, "Slash commands")
+	addText(layout, "/ilvlr  opens this page")
+	addText(layout, "/ilvlr durability  turns durability on or off")
+	addText(layout, "/ilvlr color  turns item level colors on or off")
+
 	addHeader(layout, "Markers")
 	addText(layout, "Item level: red is 10 or more below your average, green 10 or more above")
 	addText(layout, "E: enchant, red when missing, green when present")
 	addText(layout, "    Shown at max level only, on the slots that take a " .. ns.enchantExpansion .. " enchant")
 	addText(layout, "G: gems, red when a socket is empty, green when all are filled")
 	addText(layout, "    Shown at any level")
-
-	addHeader(layout, "Slash commands")
-	addText(layout, "/ilvlr  opens this page")
-	addText(layout, "/ilvlr durability  turns durability on or off")
-	addText(layout, "/ilvlr color  turns item level colors on or off")
-
-	addHeader(layout, "About")
-	addText(layout, "Version: " .. VERSION)
-	addText(layout, "Authors: " .. AUTHORS)
 
 	Settings.RegisterAddOnCategory(category)
 
