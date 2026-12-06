@@ -10,6 +10,7 @@
 
 Data.lua
 Settings.lua
+Options.lua
 ItemInfo.lua
 Enchants.lua
 Display.lua

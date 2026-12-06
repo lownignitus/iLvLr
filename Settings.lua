@@ -11,7 +11,8 @@ SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 
 -- Every setting, with the value a character starts with. A setting added
 -- here later is filled in for existing characters on their next login.
-local defaults = {
+-- Options.lua reads these too, for the options panel's defaults.
+ns.defaults = {
 	durability = true,
 	color      = true,
 }
@@ -21,7 +22,7 @@ local defaults = {
 -- Fills in missing settings and makes the table available as ns.db.
 function ns.iLvLrVariableCheck()
 	iLvLrDB = iLvLrDB or {}
-	for key, value in pairs(defaults) do
+	for key, value in pairs(ns.defaults) do
 		if iLvLrDB[key] == nil then
 			iLvLrDB[key] = value
 		end
