@@ -26,6 +26,10 @@ ns.slots = {
 	{ name = "Trinket1Slot",      button = CharacterTrinket1Slot,      side = "right" },
 }
 
+-- The expansion the enchant slot list below is for. The options page shows
+-- it, so update both together.
+ns.enchantExpansion = "Midnight"
+
 -- Slots that take a permanent enchant in the current expansion (Midnight).
 -- No API reports this, so update the list when an expansion changes it.
 -- Legs take armor kits (Leatherworking) or spellthread (Tailoring). The
