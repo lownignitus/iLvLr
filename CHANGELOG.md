@@ -1,6 +1,6 @@
 # iLvLr Changelog
 
-## [3.2.0] - December 06, 2026
+## [3.2.0] - December 05, 2026
 
 ### New Features
 
