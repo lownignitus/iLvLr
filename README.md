@@ -29,7 +29,7 @@ The same item levels and **E**/**G** markers, colored against the inspected play
 
 The game has no way to ask which slots can be enchanted, so iLvLr keeps its own list for the current expansion. In Midnight that is head, shoulders, chest, legs, feet, both rings, the main hand, and the off-hand when it holds a weapon.
 
-Enchant markers appear only at max level, where enchants matter. Gem markers appear at any level, on any item with sockets.
+Enchant and gem markers appear at every level, so leveling gear (heirlooms, for example) is checked too. Gem markers appear on any item with sockets.
 
 ## Options
 
