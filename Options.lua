@@ -74,6 +74,8 @@ function ns.createOptionsPanel()
 
 	addHeader(layout, "Slash commands")
 	addText(layout, "/ilvlr  opens this page")
+	addText(layout, "/ilvlr legacy  text markers")
+	addText(layout, "/ilvlr modern  icon markers")
 	addText(layout, "/ilvlr durability  turns durability on or off")
 	addText(layout, "/ilvlr color  turns item level colors on or off")
 
