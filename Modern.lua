@@ -21,9 +21,17 @@ local MASK_WRAP   = "CLAMPTOBLACKADDITIVE"
 local COLORS = {
 	low   = { 1.000, 0.290, 0.290 }, -- #ff4a4a
 	mid   = { 1.000, 0.820, 0.000 }, -- #ffd100
+	done  = { 0.000, 0.800, 1.000 }, -- #00ccff, at the season max
 	high  = { 0.243, 0.878, 0.243 }, -- #3ee03e
 	plain = { 0.600, 0.600, 0.600 },
 }
+
+-- The soft glow behind a ring at the season max: Blizzard's round glow,
+-- tinted and added onto what is behind it, as its garrison shipyard does
+-- (GarrisonShipyardUI.xml). Its size and strength are tuned by eye.
+local GLOW_ATLAS = "BonusChest-CircleGlow"
+local GLOW_SIZE  = 40
+local GLOW_ALPHA = 0.8
 
 -- The ring's dark center, matching the character pane's slot backgrounds.
 local CENTER_COLOR = { 0.07, 0.055, 0.04 }
@@ -90,6 +98,17 @@ local function makeRing(button, side)
 	local a = anchors[side]
 	ring:SetPoint(a[1], button, a[2], a[3], a[4])
 
+	-- The glow sits behind everything else on the ring, hidden until the
+	-- item reaches the season max.
+	ring.glow = ring:CreateTexture(nil, "BACKGROUND")
+	ring.glow:SetAtlas(GLOW_ATLAS)
+	ring.glow:SetSize(GLOW_SIZE, GLOW_SIZE)
+	ring.glow:SetPoint("CENTER")
+	ring.glow:SetBlendMode("ADD")
+	ring.glow:SetVertexColor(unpack(COLORS.done))
+	ring.glow:SetAlpha(GLOW_ALPHA)
+	ring.glow:Hide()
+
 	-- A full colored disc with a dark disc on top, smaller by the edge
 	-- width, leaves a colored ring.
 	ring.edge = makeCircle(ring, 0, 0)
@@ -109,11 +128,15 @@ local function makeRing(button, side)
 	return ring
 end
 
--- The edge color for an item level, against avgIlvl (see fetchAverageIlvl),
--- with the same 10 level thresholds as Legacy.
+-- The edge color for an item level, and whether it glows. At or above the
+-- season max an item is done: light blue with a glow, whatever the average.
+-- Otherwise it is colored against avgIlvl (see fetchAverageIlvl), with the
+-- same 10 level thresholds as Legacy.
 local function ringColor(iLevel, avgIlvl)
 	if not ns.db.color then
 		return COLORS.plain
+	elseif iLevel >= ns.seasonMaxIlvl then
+		return COLORS.done, true
 	elseif iLevel <= avgIlvl - 10 then
 		return COLORS.low
 	elseif iLevel >= avgIlvl + 10 then
@@ -360,7 +383,9 @@ function modern.drawSlot(pane, button, slot, iLevel, avgIlvl)
 		ring = makeRing(button, slot.side)
 		rings[slot.name] = ring
 	end
-	ring.edge:SetColorTexture(unpack(ringColor(iLevel, avgIlvl)))
+	local color, glow = ringColor(iLevel, avgIlvl)
+	ring.edge:SetColorTexture(unpack(color))
+	ring.glow:SetShown(glow == true)
 	ring.text:SetText(iLevel)
 	ring:Show()
 	drawIcons(pane, ring, slot)
