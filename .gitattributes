@@ -19,6 +19,7 @@
 # Left out of GitHub's "Source code" downloads for each tag, which are
 # built with git archive. These are repo and release tooling, not part
 # of the addon. .pkgmeta does the same for the CurseForge zip.
+.github        export-ignore
 .gitattributes export-ignore
 .gitignore     export-ignore
 .pkgmeta       export-ignore
