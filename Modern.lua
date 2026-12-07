@@ -70,9 +70,15 @@ local function makeRing(button, side)
 	ring.center = makeCircle(ring, 1, RING_EDGE)
 	ring.center:SetColorTexture(unpack(CENTER_COLOR))
 
+	-- The number fills the whole ring and is centered inside it, so 1, 2
+	-- and 3 digit numbers all sit in the middle. Word wrap is off so a wide
+	-- number never breaks onto a second line.
 	ring.text = ring:CreateFontString(nil, "OVERLAY")
 	ring.text:SetFont("Fonts\\FRIZQT__.TTF", RING_FONT, "OUTLINE")
-	ring.text:SetPoint("CENTER", 0, 0)
+	ring.text:SetAllPoints(ring)
+	ring.text:SetJustifyH("CENTER")
+	ring.text:SetJustifyV("MIDDLE")
+	ring.text:SetWordWrap(false)
 	ring.text:SetTextColor(1, 1, 1)
 	return ring
 end
