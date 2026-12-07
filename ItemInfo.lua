@@ -54,6 +54,20 @@ function ns.fetchGem(slotName, unit)
 	return foundGems
 end
 
+-- The gem in each socket of the item in a slot, in socket order: the gem's
+-- item ID, or 0 for an empty socket. An item with no sockets gives an
+-- empty list.
+function ns.fetchGemIDs(slotName, unit)
+	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
+	local gemIDs = {}
+
+	for i = 1, C_Item.GetItemNumSockets(itemLink) do
+		gemIDs[i] = C_Item.GetItemGemID(itemLink, i) or 0
+	end
+
+	return gemIDs
+end
+
 function ns.fetchChant(slotName, unit)
 	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local _, linkOptions = LinkUtil.ExtractLink(itemLink)
