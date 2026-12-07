@@ -12,6 +12,7 @@ SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 ns.defaults = {
 	durability = true,
 	color      = true,
+	style      = "legacy", -- marker style: "legacy" (text) or "modern" (icons)
 }
 
 -- Runs on ADDON_LOADED, when the client has just loaded iLvLrDB from this
@@ -40,11 +41,14 @@ local function printToggled(label, on)
 	end
 end
 
--- /ilvlr opens the options page. The two toggles go through the page's
--- settings, so the change is applied the same way as clicking a checkbox.
+-- /ilvlr opens the options page. The toggles and the style go through the
+-- page's settings, so a change is applied the same way as using the page.
 function SlashCmdList.ILVLR(msg)
 	msg = strlower(msg)
-	if msg == "durability" then
+	if msg == "legacy" or msg == "modern" then
+		ns.settings.style:SetValue(msg)
+		print("Marker style set to " .. (msg == "legacy" and "Legacy" or "Modern") .. ".")
+	elseif msg == "durability" then
 		ns.settings.durability:SetValue(not ns.db.durability)
 		printToggled("Durability", ns.db.durability)
 	elseif msg == "color" or msg == "colour" then -- "colour" kept for existing users
