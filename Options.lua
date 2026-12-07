@@ -37,6 +37,23 @@ function ns.createOptionsPanel()
 
 	addHeader(layout, "Display")
 
+	-- Marker style. Legacy is the default, so the markers look the same as
+	-- before until a player picks Modern. Until Modern is built, both draw
+	-- the same way.
+	local style = Settings.RegisterAddOnSetting(category, "iLvLr_style", "style",
+		ns.db, Settings.VarType.String, "Marker style", ns.defaults.style)
+	style:SetValueChangedCallback(function()
+		ns.updateAll()
+	end)
+	local function styleOptions()
+		local container = Settings.CreateControlTextContainer()
+		container:Add("legacy", "Legacy", "Text markers: item level, durability percentage, and E and G letters.")
+		container:Add("modern", "Modern", "Icon markers: item level rings, a durability bar, and enchant and gem icons.")
+		return container:GetData()
+	end
+	Settings.CreateDropdown(category, style, styleOptions,
+		"How iLvLr draws its markers on the character and inspect panes.")
+
 	-- An addon setting reads and writes ns.db[key] directly; the callback
 	-- applies the change to the pane, like the matching slash command.
 	local durability = Settings.RegisterAddOnSetting(category, "iLvLr_durability", "durability",
@@ -72,5 +89,5 @@ function ns.createOptionsPanel()
 	-- Kept for the slash commands, which open this page and change these
 	-- settings through it so the checkboxes always match.
 	ns.optionsCategory = category
-	ns.settings = { durability = durability, color = color }
+	ns.settings = { durability = durability, color = color, style = style }
 end

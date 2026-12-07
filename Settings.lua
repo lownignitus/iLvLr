@@ -12,6 +12,7 @@ SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
 ns.defaults = {
 	durability = true,
 	color      = true,
+	style      = "legacy", -- marker style: "legacy" (text) or "modern" (icons)
 }
 
 -- Runs on ADDON_LOADED, when the client has just loaded iLvLrDB from this
