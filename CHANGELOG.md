@@ -1,5 +1,16 @@
 # iLvLr Changelog
 
+## [3.4.0] - December 07, 2026
+
+### Bug Fixes
+
+- Keep other windows from covering the inspect side panel ([2f37635](https://github.com/rdephillip/iLvLr/commit/2f376353c07620143aec7d04b52909e65fe1f68d))
+
+### New Features
+
+- Show the inspected player's average in a side panel ([b5431a5](https://github.com/rdephillip/iLvLr/commit/b5431a5e7a04cba286493e65b5428f2f03e2a5da))
+- Add the inspect side panel template ([a509c69](https://github.com/rdephillip/iLvLr/commit/a509c6942547c5b597f8c619287cd46030c8be1a))
+
 ## [3.3.0] - December 06, 2026
 
 ### New Features

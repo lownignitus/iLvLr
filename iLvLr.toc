@@ -2,8 +2,8 @@
 ## Title: iLvLr
 ## X-Curse-Project-ID: 34990
 ## Author: JerichoHM, LownIgnitus
-## Version: 3.3.0
-## X-Date: 2026/12/06
+## Version: 3.4.0
+## X-Date: 2026/12/07
 ## X-Website: https://github.com/lownignitus/iLvLr
 ## Notes: Tool to help gearing a character
 ## SavedVariablesPerCharacter: iLvLrDB
