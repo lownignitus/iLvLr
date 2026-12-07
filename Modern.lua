@@ -1,6 +1,6 @@
 -- Title: iLvLr
 -- Author: JerichoHM, LownIgnitus
--- Desc: The Modern marker style: item level rings and durability bars (enchant/gem icons to come)
+-- Desc: The Modern marker style: item level rings, durability bars, and enchant and gem icons
 
 local addonName, ns = ...
 
@@ -37,6 +37,22 @@ local BAR_BORDER    = 1
 local BAR_EDGE_COLOR  = { 0.290, 0.251, 0.212 } -- #4a4036
 local BAR_EMPTY_COLOR = { 0.047, 0.039, 0.031 } -- #0c0a08
 
+-- Enchant and gem icons: their size, their gap from the ring and from each
+-- other, and their edge colors. A present enchant or gem shows in color
+-- with a colored edge; a missing one is grayed out with a gray edge.
+local ICON_SIZE = 14
+local ICON_GAP  = 3
+local ICON_EDGE = 1
+local ICON_EDGE_ENCHANT = { 0.690, 0.486, 1.000 } -- #b07cff
+local ICON_EDGE_GEM     = { 0.247, 0.816, 0.784 } -- #3fd0c8
+local ICON_EDGE_MISSING = { 0.360, 0.360, 0.360 } -- #5c5c5c
+
+-- Blizzard's enchanting and jewelcrafting symbols, from its world quest
+-- profession icons (Constants.lua). The jewelcrafting one stands in for an
+-- empty socket, which has no gem icon of its own.
+local ENCHANT_ATLAS = "worldquest-icon-enchanting"
+local SOCKET_ATLAS  = "worldquest-icon-jewelcrafting"
+
 -- Where the ring sits relative to its slot button, by side of the pane:
 -- the ring's point, the button's point, then x and y offsets. The gap
 -- between ring and button leaves room for 8d's durability bar.
@@ -50,17 +66,18 @@ local anchors = {
 -- every redraw, kept under this style's own key like Legacy's.
 local function markers(pane)
 	if not pane.modern then
-		pane.modern = { ilvl = {}, dura = {} }
+		pane.modern = { ilvl = {}, dura = {}, mod = {} }
 	end
 	return pane.modern
 end
 
--- A texture of the ring, inset from its edges, cut to a circle.
-local function makeCircle(ring, sublevel, inset)
-	local tex = ring:CreateTexture(nil, "ARTWORK", nil, sublevel)
+-- A texture of a round marker (ring or icon), inset from its edges, cut to
+-- a circle.
+local function makeCircle(frame, sublevel, inset)
+	local tex = frame:CreateTexture(nil, "ARTWORK", nil, sublevel)
 	tex:SetPoint("TOPLEFT", inset, -inset)
 	tex:SetPoint("BOTTOMRIGHT", -inset, inset)
-	local mask = ring:CreateMaskTexture()
+	local mask = frame:CreateMaskTexture()
 	mask:SetTexture(CIRCLE_MASK, MASK_WRAP, MASK_WRAP)
 	mask:SetAllPoints(tex)
 	tex:AddMaskTexture(mask)
@@ -200,10 +217,105 @@ local function drawBar(pane, button, slot)
 	bar:SetShown(ns.db.durability)
 end
 
+-- Which way a slot's icons run from its ring: toward the model for the
+-- side columns, and outward from the pair of weapons. 1 is right, -1 left.
+local function iconDirection(slot)
+	if slot.side == "left" or slot.name == "SecondaryHandSlot" then
+		return 1
+	end
+	return -1
+end
+
+-- Creates a round icon: a colored edge with the icon cut round inside it.
+-- Placed beside the ring in direction dir, in the given row (1 for the
+-- enchant, 2 for gems) and column (the socket number).
+local function makeIcon(ring, dir, row, column)
+	local icon = CreateFrame("Frame", nil, ring)
+	icon:SetSize(ICON_SIZE, ICON_SIZE)
+	local x = dir * (ICON_GAP + (column - 1) * (ICON_SIZE + ICON_GAP))
+	local y = 2 - (row - 1) * (ICON_SIZE + 2)
+	if dir > 0 then
+		icon:SetPoint("TOPLEFT", ring, "TOPRIGHT", x, y)
+	else
+		icon:SetPoint("TOPRIGHT", ring, "TOPLEFT", x, y)
+	end
+	icon.edge = makeCircle(icon, 0, 0)
+	icon.art = makeCircle(icon, 1, ICON_EDGE)
+	return icon
+end
+
+-- Shows an icon in color with a colored edge, or grayed out with a gray
+-- edge when what it stands for is missing.
+local function setIconPresent(icon, present, edgeColor)
+	icon.art:SetDesaturated(not present)
+	icon.art:SetAlpha(present and 1 or 0.6)
+	icon.edge:SetColorTexture(unpack(present and edgeColor or ICON_EDGE_MISSING))
+	icon:Show()
+end
+
+-- Draws a slot's enchant and gem icons beside its ring. The enchant icon
+-- shows only on slots that take an enchant (see getEnchantStatus), and one
+-- gem icon per socket: the gem's own icon, or a gray socket when empty.
+local function drawIcons(pane, ring, slot)
+	local mods = markers(pane).mod
+	local m = mods[slot.name]
+	if not m then
+		m = { gems = {} }
+		mods[slot.name] = m
+	end
+	local dir = iconDirection(slot)
+
+	local canEnchant, isEnchanted = ns.getEnchantStatus(slot.name, pane.unit)
+	if canEnchant then
+		if not m.enchant then
+			m.enchant = makeIcon(ring, dir, 1, 1)
+			m.enchant.art:SetAtlas(ENCHANT_ATLAS)
+		end
+		setIconPresent(m.enchant, tonumber(isEnchanted) > 0, ICON_EDGE_ENCHANT)
+	elseif m.enchant then
+		m.enchant:Hide()
+	end
+
+	local gemIDs = ns.fetchGemIDs(slot.name, pane.unit)
+	for i, gemID in ipairs(gemIDs) do
+		local icon = m.gems[i]
+		if not icon then
+			icon = makeIcon(ring, dir, 2, i)
+			m.gems[i] = icon
+		end
+		local gemIcon = gemID > 0 and C_Item.GetItemIconByID(gemID)
+		if gemIcon then
+			-- An atlas sets its own texture coordinates; reset them so a gem
+			-- shown after an empty socket is not cropped to the atlas piece.
+			icon.art:SetTexture(gemIcon)
+			icon.art:SetTexCoord(0, 1, 0, 1)
+		else
+			icon.art:SetAtlas(SOCKET_ATLAS)
+		end
+		setIconPresent(icon, gemID > 0, ICON_EDGE_GEM)
+	end
+	for i = #gemIDs + 1, #m.gems do
+		m.gems[i]:Hide()
+	end
+end
+
+-- Hides a slot's enchant and gem icons.
+local function hideIcons(pane, slotName)
+	local m = markers(pane).mod[slotName]
+	if m then
+		if m.enchant then
+			m.enchant:Hide()
+		end
+		for _, icon in ipairs(m.gems) do
+			icon:Hide()
+		end
+	end
+end
+
 local modern = {}
 
--- Draws one slot's ring, and its durability bar on panes that show
--- durability. Enchant and gem icons come in 8e.
+-- Draws one slot's ring, its enchant and gem icons, and its durability bar
+-- on panes that show durability.
 function modern.drawSlot(pane, button, slot, iLevel, avgIlvl)
 	local rings = markers(pane).ilvl
 	local ring = rings[slot.name]
@@ -214,6 +326,7 @@ function modern.drawSlot(pane, button, slot, iLevel, avgIlvl)
 	ring.edge:SetColorTexture(unpack(ringColor(iLevel, avgIlvl)))
 	ring.text:SetText(iLevel)
 	ring:Show()
+	drawIcons(pane, ring, slot)
 	if pane.showDurability then
 		drawBar(pane, button, slot)
 	end
@@ -229,6 +342,7 @@ function modern.hideSlot(pane, slotName)
 	if m.dura[slotName] then
 		m.dura[slotName]:Hide()
 	end
+	hideIcons(pane, slotName)
 end
 
 -- Redraws one slot's durability bar (see Display.lua's updateDurability).
