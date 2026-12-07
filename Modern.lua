@@ -11,6 +11,11 @@ local RING_SIZE  = 26
 local RING_EDGE  = 2
 local RING_FONT  = 10
 
+-- How far right to shift the number, in pixels. The font's digits carry
+-- spacing on their right side, so centered text looks slightly left of
+-- center. Tuned by eye in game.
+local RING_TEXT_NUDGE = 1
+
 -- Blizzard's round mask, used with these wrap modes on round icons in the
 -- PvP UI and the reward track (PVPUITemplates.xml, RewardTrackTemplates.xml).
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
@@ -70,12 +75,14 @@ local function makeRing(button, side)
 	ring.center = makeCircle(ring, 1, RING_EDGE)
 	ring.center:SetColorTexture(unpack(CENTER_COLOR))
 
-	-- The number fills the whole ring and is centered inside it, so 1, 2
-	-- and 3 digit numbers all sit in the middle. Word wrap is off so a wide
-	-- number never breaks onto a second line.
+	-- The number fills the whole ring, shifted right by RING_TEXT_NUDGE, and
+	-- is centered inside it, so 1, 2 and 3 digit numbers all sit in the
+	-- middle. Word wrap is off so a wide number never breaks onto a second
+	-- line.
 	ring.text = ring:CreateFontString(nil, "OVERLAY")
 	ring.text:SetFont("Fonts\\FRIZQT__.TTF", RING_FONT, "OUTLINE")
-	ring.text:SetAllPoints(ring)
+	ring.text:SetPoint("TOPLEFT", ring, "TOPLEFT", RING_TEXT_NUDGE, 0)
+	ring.text:SetPoint("BOTTOMRIGHT", ring, "BOTTOMRIGHT", RING_TEXT_NUDGE, 0)
 	ring.text:SetJustifyH("CENTER")
 	ring.text:SetJustifyV("MIDDLE")
 	ring.text:SetWordWrap(false)
