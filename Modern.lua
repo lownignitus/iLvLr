@@ -40,9 +40,9 @@ local BAR_EMPTY_COLOR = { 0.047, 0.039, 0.031 } -- #0c0a08
 -- Enchant and gem icons: their size, their gap from the ring and from each
 -- other, and their edge colors. A present enchant or gem shows in color
 -- with a colored edge; a missing one is grayed out with a gray edge.
-local ICON_SIZE = 14
+local ICON_SIZE = 16
 local ICON_GAP  = 3
-local ICON_EDGE = 1
+local ICON_EDGE = 1.5
 local ICON_EDGE_ENCHANT = { 0.690, 0.486, 1.000 } -- #b07cff
 local ICON_EDGE_GEM     = { 0.247, 0.816, 0.784 } -- #3fd0c8
 local ICON_EDGE_MISSING = { 0.360, 0.360, 0.360 } -- #5c5c5c
@@ -228,12 +228,16 @@ end
 
 -- Creates a round icon: a colored edge with the icon cut round inside it.
 -- Placed beside the ring in direction dir, in the given row (1 for the
--- enchant, 2 for gems) and column (the socket number).
+-- enchant, 2 for gems) and column (the socket number). The two rows are
+-- centered on the ring, so they reach equally above and below it.
+local ICON_ROW_GAP = 2
+local ICON_TOP = (2 * ICON_SIZE + ICON_ROW_GAP - RING_SIZE) / 2
+
 local function makeIcon(ring, dir, row, column)
 	local icon = CreateFrame("Frame", nil, ring)
 	icon:SetSize(ICON_SIZE, ICON_SIZE)
 	local x = dir * (ICON_GAP + (column - 1) * (ICON_SIZE + ICON_GAP))
-	local y = 2 - (row - 1) * (ICON_SIZE + 2)
+	local y = ICON_TOP - (row - 1) * (ICON_SIZE + ICON_ROW_GAP)
 	if dir > 0 then
 		icon:SetPoint("TOPLEFT", ring, "TOPRIGHT", x, y)
 	else
