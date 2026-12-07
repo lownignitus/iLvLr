@@ -82,13 +82,17 @@ local ENCHANT_ATLAS = "worldquest-icon-enchanting"
 local SOCKET_ATLAS  = "worldquest-icon-jewelcrafting"
 
 -- Where the ring sits relative to its slot button, by side of the pane:
--- the ring's point, the button's point, then x and y offsets. The gap
--- between ring and button leaves room for 8d's durability bar.
+-- the ring's point, the button's point, and which way it moves away from
+-- the button (x and y). The gap between ring and button leaves room for the
+-- durability bar; on panes without one (the inspect pane) the ring moves
+-- in to where the bar would be.
 local anchors = {
-	left   = { "LEFT",   "RIGHT", 10,  0 },
-	right  = { "RIGHT",  "LEFT", -10,  0 },
-	bottom = { "BOTTOM", "TOP",    0, 10 },
+	left   = { "LEFT",   "RIGHT",  1, 0 },
+	right  = { "RIGHT",  "LEFT",  -1, 0 },
+	bottom = { "BOTTOM", "TOP",    0, 1 },
 }
+local RING_GAP        = 10
+local RING_GAP_NO_BAR = 3
 
 -- The markers already created on a pane, by kind and slot name, reused on
 -- every redraw, kept under this style's own key like Legacy's.
@@ -112,11 +116,12 @@ local function makeCircle(frame, sublevel, inset)
 	return tex
 end
 
-local function makeRing(button, side)
+local function makeRing(button, side, hasBar)
 	local ring = CreateFrame("Frame", nil, button)
 	ring:SetSize(RING_SIZE, RING_SIZE)
 	local a = anchors[side]
-	ring:SetPoint(a[1], button, a[2], a[3], a[4])
+	local gap = hasBar and RING_GAP or RING_GAP_NO_BAR
+	ring:SetPoint(a[1], button, a[2], a[3] * gap, a[4] * gap)
 
 	-- The glow sits behind everything else on the ring, hidden until the
 	-- item reaches the season max.
@@ -401,7 +406,7 @@ function modern.drawSlot(pane, button, slot, iLevel, avgIlvl)
 	local rings = markers(pane).ilvl
 	local ring = rings[slot.name]
 	if not ring then
-		ring = makeRing(button, slot.side)
+		ring = makeRing(button, slot.side, pane.showDurability)
 		rings[slot.name] = ring
 	end
 	local color, glow = ringColor(iLevel, avgIlvl)
