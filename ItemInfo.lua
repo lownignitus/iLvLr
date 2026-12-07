@@ -68,6 +68,17 @@ function ns.fetchGemIDs(slotName, unit)
 	return gemIDs
 end
 
+-- The link of the gem in one socket of the item in a slot, for showing the
+-- gem's own tooltip, or nil when the socket is empty or the item is gone.
+function ns.fetchGemLink(slotName, unit, socket)
+	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
+	if not itemLink then
+		return nil
+	end
+	local _, gemLink = C_Item.GetItemGem(itemLink, socket)
+	return gemLink
+end
+
 function ns.fetchChant(slotName, unit)
 	local itemLink = GetInventoryItemLink(unit, C_PaperDollInfo.GetInventorySlotInfo(slotName))
 	local _, linkOptions = LinkUtil.ExtractLink(itemLink)

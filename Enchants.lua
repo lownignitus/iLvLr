@@ -30,3 +30,18 @@ function ns.getEnchantStatus(slot, unit)
 
 	return true, ns.fetchChant(slot, unit)
 end
+
+-- The enchant on the item in a slot as its tooltip shows it ("Enchanted:
+-- ..." with the enchant's name and crafting quality), and that line's color.
+-- No API turns an enchant ID into a name, so this reads the item's tooltip
+-- data and picks the permanent enchant line by its type, which works in any
+-- language. Returns nil when there is no such line.
+function ns.fetchEnchantText(slot, unit)
+	local slotId = C_PaperDollInfo.GetInventorySlotInfo(slot)
+	local lines = TooltipUtil.FindLinesFromGetter(
+		{ Enum.TooltipDataLineType.ItemEnchantmentPermanent }, "GetInventoryItem", unit, slotId)
+	local line = lines[1]
+	if line and line.leftText then
+		return line.leftText, line.leftColor
+	end
+end
