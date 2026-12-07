@@ -82,9 +82,8 @@ function ns.createOptionsPanel()
 	addHeader(layout, "Markers")
 	addText(layout, "Item level: red is 10 or more below your average, green 10 or more above")
 	addText(layout, "E: enchant, red when missing, green when present")
-	addText(layout, "    Shown at max level only, on the slots that take a " .. ns.enchantExpansion .. " enchant")
+	addText(layout, "    Shown on the slots that take a " .. ns.enchantExpansion .. " enchant")
 	addText(layout, "G: gems, red when a socket is empty, green when all are filled")
-	addText(layout, "    Shown at any level")
 
 	Settings.RegisterAddOnCategory(category)
 
