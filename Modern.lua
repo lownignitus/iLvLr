@@ -31,8 +31,8 @@ local CENTER_COLOR = { 0.07, 0.055, 0.04 }
 -- Durability bar: its thickness and gap from the slot button, in pixels at
 -- UI scale 1, and its border and empty colors. It runs along the button's
 -- inner edge, as long as the button, between the button and the ring.
-local BAR_THICKNESS = 4
-local BAR_GAP       = 3
+local BAR_THICKNESS = 6
+local BAR_GAP       = 2
 local BAR_BORDER    = 1
 local BAR_EDGE_COLOR  = { 0.290, 0.251, 0.212 } -- #4a4036
 local BAR_EMPTY_COLOR = { 0.047, 0.039, 0.031 } -- #0c0a08
