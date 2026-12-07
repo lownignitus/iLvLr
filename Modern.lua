@@ -1,6 +1,6 @@
 -- Title: iLvLr
 -- Author: JerichoHM, LownIgnitus
--- Desc: The Modern marker style: item level rings (durability and enchant/gem icons to come)
+-- Desc: The Modern marker style: item level rings and durability bars (enchant/gem icons to come)
 
 local addonName, ns = ...
 
@@ -28,6 +28,15 @@ local COLORS = {
 -- The ring's dark center, matching the character pane's slot backgrounds.
 local CENTER_COLOR = { 0.07, 0.055, 0.04 }
 
+-- Durability bar: its thickness and gap from the slot button, in pixels at
+-- UI scale 1, and its border and empty colors. It runs along the button's
+-- inner edge, as long as the button, between the button and the ring.
+local BAR_THICKNESS = 6
+local BAR_GAP       = 2
+local BAR_BORDER    = 1
+local BAR_EDGE_COLOR  = { 0.290, 0.251, 0.212 } -- #4a4036
+local BAR_EMPTY_COLOR = { 0.047, 0.039, 0.031 } -- #0c0a08
+
 -- Where the ring sits relative to its slot button, by side of the pane:
 -- the ring's point, the button's point, then x and y offsets. The gap
 -- between ring and button leaves room for 8d's durability bar.
@@ -37,11 +46,11 @@ local anchors = {
 	bottom = { "BOTTOM", "TOP",    0, 10 },
 }
 
--- The rings already created on a pane, by slot name, reused on every
--- redraw, kept under this style's own key like Legacy's.
+-- The markers already created on a pane, by kind and slot name, reused on
+-- every redraw, kept under this style's own key like Legacy's.
 local function markers(pane)
 	if not pane.modern then
-		pane.modern = { ilvl = {} }
+		pane.modern = { ilvl = {}, dura = {} }
 	end
 	return pane.modern
 end
@@ -96,9 +105,105 @@ local function ringColor(iLevel, avgIlvl)
 	return COLORS.mid
 end
 
+-- Creates a slot's durability bar: a frame along the button's inner edge
+-- with a colored border, a dark empty area, and a fill that grows from the
+-- bottom (or from the left on the weapons, whose bar lies flat above them).
+local function makeBar(button, side)
+	local bar = CreateFrame("Frame", nil, button)
+
+	-- Sizes rounded to whole screen pixels at the pane's scale. Otherwise a
+	-- 4 unit bar can cover, say, 3.4 pixels, and the game rounds its edges
+	-- differently depending on where it lands, so bars on one side of the
+	-- pane look thinner than on the other. The border keeps at least one
+	-- pixel and the bar at least three, so neither disappears at small UI
+	-- scales.
+	local scale = button:GetEffectiveScale()
+	local thickness = PixelUtil.GetNearestPixelSize(BAR_THICKNESS, scale, 3)
+	local gap = PixelUtil.GetNearestPixelSize(BAR_GAP, scale, 1)
+	local border = PixelUtil.GetNearestPixelSize(BAR_BORDER, scale, 1)
+	if side == "left" then
+		bar:SetPoint("TOPLEFT", button, "TOPRIGHT", gap, 0)
+		bar:SetPoint("BOTTOMLEFT", button, "BOTTOMRIGHT", gap, 0)
+		bar:SetWidth(thickness)
+	elseif side == "right" then
+		bar:SetPoint("TOPRIGHT", button, "TOPLEFT", -gap, 0)
+		bar:SetPoint("BOTTOMRIGHT", button, "BOTTOMLEFT", -gap, 0)
+		bar:SetWidth(thickness)
+	else
+		bar:SetPoint("BOTTOMLEFT", button, "TOPLEFT", 0, gap)
+		bar:SetPoint("BOTTOMRIGHT", button, "TOPRIGHT", 0, gap)
+		bar:SetHeight(thickness)
+	end
+	bar.vertical = side ~= "bottom"
+
+	-- The fill's full length: the button's side, less the border at each end.
+	if bar.vertical then
+		bar.length = button:GetHeight() - 2 * border
+	else
+		bar.length = button:GetWidth() - 2 * border
+	end
+
+	local edge = bar:CreateTexture(nil, "BACKGROUND")
+	edge:SetAllPoints(bar)
+	edge:SetColorTexture(unpack(BAR_EDGE_COLOR))
+
+	local empty = bar:CreateTexture(nil, "BORDER")
+	empty:SetPoint("TOPLEFT", border, -border)
+	empty:SetPoint("BOTTOMRIGHT", -border, border)
+	empty:SetColorTexture(unpack(BAR_EMPTY_COLOR))
+
+	bar.fill = bar:CreateTexture(nil, "ARTWORK")
+	if bar.vertical then
+		bar.fill:SetPoint("BOTTOMLEFT", border, border)
+		bar.fill:SetPoint("BOTTOMRIGHT", -border, border)
+	else
+		bar.fill:SetPoint("TOPLEFT", border, -border)
+		bar.fill:SetPoint("BOTTOMLEFT", border, border)
+	end
+	return bar
+end
+
+-- Draws or updates a slot's durability bar. Items without durability
+-- (neck, rings, trinkets) get no bar. Above 25% the fill is green, from 1%
+-- to 25% yellow; a broken item shows a full red bar, so it can't be read
+-- as having no bar at all. The durability setting hides the bars.
+local function drawBar(pane, button, slot)
+	local bars = markers(pane).dura
+	local current, maximum = ns.fetchDura(slot.name)
+	if not current or current == -1 then
+		if bars[slot.name] then
+			bars[slot.name]:Hide()
+		end
+		return
+	end
+
+	local bar = bars[slot.name]
+	if not bar then
+		bar = makeBar(button, slot.side)
+		bars[slot.name] = bar
+	end
+
+	local share, color
+	if current == 0 then
+		share, color = 1, COLORS.low
+	elseif current / maximum > 0.25 then
+		share, color = current / maximum, COLORS.high
+	else
+		share, color = current / maximum, COLORS.mid
+	end
+	if bar.vertical then
+		bar.fill:SetHeight(bar.length * share)
+	else
+		bar.fill:SetWidth(bar.length * share)
+	end
+	bar.fill:SetColorTexture(unpack(color))
+	bar:SetShown(ns.db.durability)
+end
+
 local modern = {}
 
--- Draws one slot's ring. Durability and enchant/gem icons come in 8d and 8e.
+-- Draws one slot's ring, and its durability bar on panes that show
+-- durability. Enchant and gem icons come in 8e.
 function modern.drawSlot(pane, button, slot, iLevel, avgIlvl)
 	local rings = markers(pane).ilvl
 	local ring = rings[slot.name]
@@ -109,20 +214,47 @@ function modern.drawSlot(pane, button, slot, iLevel, avgIlvl)
 	ring.edge:SetColorTexture(unpack(ringColor(iLevel, avgIlvl)))
 	ring.text:SetText(iLevel)
 	ring:Show()
+	if pane.showDurability then
+		drawBar(pane, button, slot)
+	end
 end
 
 -- Hides one slot's markers. Used when the slot is empty, and on the
 -- style not in use.
 function modern.hideSlot(pane, slotName)
-	local ring = markers(pane).ilvl[slotName]
-	if ring then
-		ring:Hide()
+	local m = markers(pane)
+	if m.ilvl[slotName] then
+		m.ilvl[slotName]:Hide()
+	end
+	if m.dura[slotName] then
+		m.dura[slotName]:Hide()
 	end
 end
 
--- Durability has no Modern marker until 8d.
-function modern.drawDurability(pane, button, slot) end
-function modern.hideDurability(pane, slotName) end
-function modern.setDurabilityShown(pane, state) end
+-- Redraws one slot's durability bar (see Display.lua's updateDurability).
+function modern.drawDurability(pane, button, slot)
+	drawBar(pane, button, slot)
+end
+
+-- Hides one slot's durability bar. Used when the slot is empty.
+function modern.hideDurability(pane, slotName)
+	local bar = markers(pane).dura[slotName]
+	if bar then
+		bar:Hide()
+	end
+end
+
+-- Shows or hides a pane's durability bars (the durability setting). A bar
+-- for an item without durability stays hidden; its frame is reused.
+function modern.setDurabilityShown(pane, state)
+	for slotName, bar in pairs(markers(pane).dura) do
+		if state then
+			local current = ns.fetchDura(slotName)
+			bar:SetShown(current and current ~= -1)
+		else
+			bar:Hide()
+		end
+	end
+end
 
 ns.renderers.modern = modern
