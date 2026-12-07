@@ -21,6 +21,7 @@ function ns.iLvLrMain()
 	ns.eventFrame:RegisterEvent("PLAYER_AVG_ITEM_LEVEL_UPDATE")
 	ns.eventFrame:RegisterEvent("ENCHANT_SPELL_COMPLETED")
 	ns.eventFrame:RegisterEvent("INSPECT_READY")
+	ns.eventFrame:RegisterEvent("CVAR_UPDATE")
 	ns.eventFrame:SetScript("OnEvent", ns.iLvLrOnEvent)
 
 	-- Blizzard loads its inspect UI the first time someone is inspected.
@@ -72,6 +73,12 @@ function ns.iLvLrOnEvent(self, event, what)
 		end
 	elseif event == "UPDATE_INVENTORY_DURABILITY" then
 		ns.updateDurability()
+	elseif event == "CVAR_UPDATE" then
+		-- what is the name of the setting that changed. The Modern style
+		-- switches palettes with the game's colorblind mode.
+		if what == "colorblindMode" then
+			queueRedraw()
+		end
 	end
 end
 

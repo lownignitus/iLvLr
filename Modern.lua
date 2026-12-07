@@ -16,15 +16,35 @@ local RING_FONT  = 10
 local CIRCLE_MASK = "Interface\\CharacterFrame\\TempPortraitAlphaMask"
 local MASK_WRAP   = "CLAMPTOBLACKADDITIVE"
 
--- Edge colors: below, near, and above the average item level, and the
--- neutral color used when item level coloring is off.
-local COLORS = {
-	low   = { 1.000, 0.290, 0.290 }, -- #ff4a4a
-	mid   = { 1.000, 0.820, 0.000 }, -- #ffd100
-	done  = { 0.000, 0.800, 1.000 }, -- #00ccff, at the season max
-	high  = { 0.243, 0.878, 0.243 }, -- #3ee03e
-	plain = { 0.600, 0.600, 0.600 },
+-- Ring and durability bar colors: below, near, and above the average item
+-- level (for bars: broken, low, fine), and done at the season max. The
+-- colorblind set is the Okabe-Ito palette, used when the game's own "Use
+-- Colorblind Mode" setting is on (see palette below).
+local STANDARD = {
+	low   = { 1.000, 0.290, 0.290 }, -- #ff4a4a red
+	mid   = { 1.000, 0.820, 0.000 }, -- #ffd100 yellow
+	high  = { 0.243, 0.878, 0.243 }, -- #3ee03e green
+	done  = { 0.000, 0.800, 1.000 }, -- #00ccff light blue
 }
+local COLORBLIND = {
+	low   = { 0.835, 0.369, 0.000 }, -- #D55E00 vermillion
+	mid   = { 0.941, 0.894, 0.259 }, -- #F0E442 yellow
+	high  = { 0.337, 0.706, 0.914 }, -- #56B4E9 sky blue
+	done  = { 0.800, 0.475, 0.655 }, -- #CC79A7 reddish purple
+}
+
+-- The neutral ring color used when item level coloring is off.
+local PLAIN = { 0.600, 0.600, 0.600 }
+
+-- The colors to draw with: the colorblind set while the game's colorblind
+-- mode (Options > Accessibility > Colors, CVar colorblindMode) is on.
+-- Core.lua redraws when that setting changes.
+local function palette()
+	if C_CVar.GetCVarBool("colorblindMode") then
+		return COLORBLIND
+	end
+	return STANDARD
+end
 
 -- The soft glow behind a ring at the season max: Blizzard's round glow,
 -- tinted and added onto what is behind it, as its garrison shipyard does
@@ -105,7 +125,6 @@ local function makeRing(button, side)
 	ring.glow:SetSize(GLOW_SIZE, GLOW_SIZE)
 	ring.glow:SetPoint("CENTER")
 	ring.glow:SetBlendMode("ADD")
-	ring.glow:SetVertexColor(unpack(COLORS.done))
 	ring.glow:SetAlpha(GLOW_ALPHA)
 	ring.glow:Hide()
 
@@ -133,16 +152,17 @@ end
 -- Otherwise it is colored against avgIlvl (see fetchAverageIlvl), with the
 -- same 10 level thresholds as Legacy.
 local function ringColor(iLevel, avgIlvl)
+	local colors = palette()
 	if not ns.db.color then
-		return COLORS.plain
+		return PLAIN
 	elseif iLevel >= ns.seasonMaxIlvl then
-		return COLORS.done, true
+		return colors.done, true
 	elseif iLevel <= avgIlvl - 10 then
-		return COLORS.low
+		return colors.low
 	elseif iLevel >= avgIlvl + 10 then
-		return COLORS.high
+		return colors.high
 	end
-	return COLORS.mid
+	return colors.mid
 end
 
 -- Creates a slot's durability bar: a frame along the button's inner edge
@@ -223,13 +243,14 @@ local function drawBar(pane, button, slot)
 		bars[slot.name] = bar
 	end
 
+	local colors = palette()
 	local share, color
 	if current == 0 then
-		share, color = 1, COLORS.low
+		share, color = 1, colors.low
 	elseif current / maximum > 0.25 then
-		share, color = current / maximum, COLORS.high
+		share, color = current / maximum, colors.high
 	else
-		share, color = current / maximum, COLORS.mid
+		share, color = current / maximum, colors.mid
 	end
 	if bar.vertical then
 		bar.fill:SetHeight(bar.length * share)
@@ -385,6 +406,8 @@ function modern.drawSlot(pane, button, slot, iLevel, avgIlvl)
 	end
 	local color, glow = ringColor(iLevel, avgIlvl)
 	ring.edge:SetColorTexture(unpack(color))
+	-- The glow takes the done color, which differs in colorblind mode.
+	ring.glow:SetVertexColor(unpack(color))
 	ring.glow:SetShown(glow == true)
 	ring.text:SetText(iLevel)
 	ring:Show()
