@@ -233,6 +233,30 @@ end
 local ICON_ROW_GAP = 2
 local ICON_TOP = (2 * ICON_SIZE + ICON_ROW_GAP - RING_SIZE) / 2
 
+-- Shows an icon's tooltip. A gem shows its own item tooltip; an enchant
+-- shows its line from the item's tooltip, in that line's color. A missing
+-- one says so in gray. What the icon stands for is read on hover, from the
+-- slot, socket and pane drawIcons stored on it, so it is always current.
+local function showIconTooltip(icon)
+	GameTooltip:SetOwner(icon, "ANCHOR_RIGHT")
+	if icon.socket then
+		local gemLink = icon.present and ns.fetchGemLink(icon.slotName, icon.pane.unit, icon.socket)
+		if gemLink then
+			GameTooltip:SetHyperlink(gemLink)
+		else
+			GameTooltip_SetTitle(GameTooltip, "Empty socket", DISABLED_FONT_COLOR)
+		end
+	else
+		if icon.present then
+			local text, color = ns.fetchEnchantText(icon.slotName, icon.pane.unit)
+			GameTooltip_SetTitle(GameTooltip, text or "Enchanted", color or GREEN_FONT_COLOR)
+		else
+			GameTooltip_SetTitle(GameTooltip, "No enchant", DISABLED_FONT_COLOR)
+		end
+	end
+	GameTooltip:Show()
+end
+
 local function makeIcon(ring, dir, row, column)
 	local icon = CreateFrame("Frame", nil, ring)
 	icon:SetSize(ICON_SIZE, ICON_SIZE)
@@ -245,12 +269,19 @@ local function makeIcon(ring, dir, row, column)
 	end
 	icon.edge = makeCircle(icon, 0, 0)
 	icon.art = makeCircle(icon, 1, ICON_EDGE)
+
+	-- Hovering shows a tooltip. Motion only, so clicks pass through to the
+	-- character model underneath.
+	icon:EnableMouseMotion(true)
+	icon:SetScript("OnEnter", showIconTooltip)
+	icon:SetScript("OnLeave", GameTooltip_Hide)
 	return icon
 end
 
 -- Shows an icon in color with a colored edge, or grayed out with a gray
 -- edge when what it stands for is missing.
 local function setIconPresent(icon, present, edgeColor)
+	icon.present = present
 	icon.art:SetDesaturated(not present)
 	icon.art:SetAlpha(present and 1 or 0.6)
 	icon.edge:SetColorTexture(unpack(present and edgeColor or ICON_EDGE_MISSING))
@@ -275,6 +306,7 @@ local function drawIcons(pane, ring, slot)
 			m.enchant = makeIcon(ring, dir, 1, 1)
 			m.enchant.art:SetAtlas(ENCHANT_ATLAS)
 		end
+		m.enchant.pane, m.enchant.slotName = pane, slot.name
 		setIconPresent(m.enchant, tonumber(isEnchanted) > 0, ICON_EDGE_ENCHANT)
 	elseif m.enchant then
 		m.enchant:Hide()
@@ -287,6 +319,7 @@ local function drawIcons(pane, ring, slot)
 			icon = makeIcon(ring, dir, 2, i)
 			m.gems[i] = icon
 		end
+		icon.pane, icon.slotName, icon.socket = pane, slot.name, i
 		local gemIcon = gemID > 0 and C_Item.GetItemIconByID(gemID)
 		if gemIcon then
 			-- An atlas sets its own texture coordinates; reset them so a gem
