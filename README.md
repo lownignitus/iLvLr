@@ -4,6 +4,10 @@ A World of Warcraft addon that helps you gear a character. It writes each item's
 
 Built for Midnight (retail, interface 12.1.7).
 
+## Status
+
+This update comes with no promise of more. LownIgnitus is retired from WoW, and JerichoHM, the original author, made this update during a return to the game that may be brief. Bug reports are welcome in [GitHub issues](https://github.com/lownignitus/iLvLr/issues), the one place they are tracked, and will be looked at when time allows, but further releases are not guaranteed.
+
 ## What it shows
 
 ### Character pane
