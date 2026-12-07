@@ -24,8 +24,10 @@ function ns.iLvLrMain()
 	ns.eventFrame:SetScript("OnEvent", ns.iLvLrOnEvent)
 
 	-- Blizzard loads its inspect UI the first time someone is inspected.
-	-- Once it exists, clear iLvLr's inspect markers whenever it closes.
+	-- Once it exists, create the side panel and clear iLvLr's inspect
+	-- markers whenever it closes.
 	EventUtil.ContinueOnAddOnLoaded("Blizzard_InspectUI", function()
+		ns.createInspectPanel()
 		InspectFrame:HookScript("OnHide", ns.hideInspect)
 	end)
 end

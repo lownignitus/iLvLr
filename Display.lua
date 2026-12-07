@@ -67,19 +67,63 @@ function ns.updateAll()
 	updatePane(panes.character, ns.fetchAverageIlvl())
 end
 
--- Redraws the inspect pane for unit, with item levels colored against that
--- player's own average, rounded down like the character pane's.
-function ns.updateInspect(unit)
-	local pane = panes.inspect
-	pane.unit = unit
-	updatePane(pane, floor(C_PaperDollInfo.GetInspectItemLevel(unit)))
+-- The side panel showing the inspected player's average item level, made
+-- by createInspectPanel once Blizzard's inspect UI has loaded.
+local inspectPanel
+
+-- Gap between the inspect frame's right edge and the side panel.
+local INSPECT_PANEL_GAP = 2
+
+-- Blizzard places windows side by side using each window's width, which for
+-- the inspect frame does not include the side panel, so a window opened
+-- next to it (the character pane) would cover the panel. While the panel is
+-- shown, count it as extra width of the inspect frame, then have Blizzard
+-- reposition the open windows. This is how Blizzard's own world map makes
+-- room for its quest log (QuestLogOwnerMixin:SetQuestLogPanelShown).
+local function reserveInspectPanelSpace(width)
+	SetUIPanelAttribute(InspectFrame, "extraWidth", width)
+	if InspectFrame:IsShown() then
+		UpdateUIPanelPositions(InspectFrame)
+	end
 end
 
--- Hides every inspect marker, so the last player's markers are not shown
--- for the next one before their data arrives.
+-- Creates the inspect side panel from iLvLrInspectPanelTemplate, attached to
+-- the inspect frame's right edge. Its parent is the inspect frame's Character
+-- tab, so Blizzard hides it along with that tab on the PvP and Guild tabs.
+function ns.createInspectPanel()
+	inspectPanel = CreateFrame("Frame", nil, InspectPaperDollFrame, "iLvLrInspectPanelTemplate")
+	inspectPanel:SetPoint("TOPLEFT", InspectFrame, "TOPRIGHT", INSPECT_PANEL_GAP, 0)
+	inspectPanel:Hide()
+	inspectPanel:SetScript("OnShow", function(self)
+		reserveInspectPanelSpace(self:GetWidth() + INSPECT_PANEL_GAP)
+	end)
+	inspectPanel:SetScript("OnHide", function()
+		reserveInspectPanelSpace(0)
+	end)
+end
+
+-- Redraws the inspect pane for unit, with item levels colored against that
+-- player's own average, rounded down like the character pane's, and shows
+-- that average in the side panel.
+function ns.updateInspect(unit)
+	local pane = panes.inspect
+	local avgIlvl = floor(C_PaperDollInfo.GetInspectItemLevel(unit))
+	pane.unit = unit
+	updatePane(pane, avgIlvl)
+	if inspectPanel then
+		inspectPanel.ItemLevel.Value:SetText(avgIlvl)
+		inspectPanel:Show()
+	end
+end
+
+-- Hides every inspect marker and the side panel, so the last player's
+-- values are not shown for the next one before their data arrives.
 function ns.hideInspect()
 	for _, slot in ipairs(ns.slots) do
 		hideSlot(panes.inspect, slot.name)
+	end
+	if inspectPanel then
+		inspectPanel:Hide()
 	end
 end
 

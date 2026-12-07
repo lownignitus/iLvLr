@@ -12,6 +12,7 @@ Data.lua
 Settings.lua
 Options.lua
 Options.xml
+InspectPanel.xml
 ItemInfo.lua
 Enchants.lua
 Display.lua
