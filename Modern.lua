@@ -110,26 +110,37 @@ end
 -- bottom (or from the left on the weapons, whose bar lies flat above them).
 local function makeBar(button, side)
 	local bar = CreateFrame("Frame", nil, button)
+
+	-- Sizes rounded to whole screen pixels at the pane's scale. Otherwise a
+	-- 4 unit bar can cover, say, 3.4 pixels, and the game rounds its edges
+	-- differently depending on where it lands, so bars on one side of the
+	-- pane look thinner than on the other. The border keeps at least one
+	-- pixel and the bar at least three, so neither disappears at small UI
+	-- scales.
+	local scale = button:GetEffectiveScale()
+	local thickness = PixelUtil.GetNearestPixelSize(BAR_THICKNESS, scale, 3)
+	local gap = PixelUtil.GetNearestPixelSize(BAR_GAP, scale, 1)
+	local border = PixelUtil.GetNearestPixelSize(BAR_BORDER, scale, 1)
 	if side == "left" then
-		bar:SetPoint("TOPLEFT", button, "TOPRIGHT", BAR_GAP, 0)
-		bar:SetPoint("BOTTOMLEFT", button, "BOTTOMRIGHT", BAR_GAP, 0)
-		bar:SetWidth(BAR_THICKNESS)
+		bar:SetPoint("TOPLEFT", button, "TOPRIGHT", gap, 0)
+		bar:SetPoint("BOTTOMLEFT", button, "BOTTOMRIGHT", gap, 0)
+		bar:SetWidth(thickness)
 	elseif side == "right" then
-		bar:SetPoint("TOPRIGHT", button, "TOPLEFT", -BAR_GAP, 0)
-		bar:SetPoint("BOTTOMRIGHT", button, "BOTTOMLEFT", -BAR_GAP, 0)
-		bar:SetWidth(BAR_THICKNESS)
+		bar:SetPoint("TOPRIGHT", button, "TOPLEFT", -gap, 0)
+		bar:SetPoint("BOTTOMRIGHT", button, "BOTTOMLEFT", -gap, 0)
+		bar:SetWidth(thickness)
 	else
-		bar:SetPoint("BOTTOMLEFT", button, "TOPLEFT", 0, BAR_GAP)
-		bar:SetPoint("BOTTOMRIGHT", button, "TOPRIGHT", 0, BAR_GAP)
-		bar:SetHeight(BAR_THICKNESS)
+		bar:SetPoint("BOTTOMLEFT", button, "TOPLEFT", 0, gap)
+		bar:SetPoint("BOTTOMRIGHT", button, "TOPRIGHT", 0, gap)
+		bar:SetHeight(thickness)
 	end
 	bar.vertical = side ~= "bottom"
 
 	-- The fill's full length: the button's side, less the border at each end.
 	if bar.vertical then
-		bar.length = button:GetHeight() - 2 * BAR_BORDER
+		bar.length = button:GetHeight() - 2 * border
 	else
-		bar.length = button:GetWidth() - 2 * BAR_BORDER
+		bar.length = button:GetWidth() - 2 * border
 	end
 
 	local edge = bar:CreateTexture(nil, "BACKGROUND")
@@ -137,17 +148,17 @@ local function makeBar(button, side)
 	edge:SetColorTexture(unpack(BAR_EDGE_COLOR))
 
 	local empty = bar:CreateTexture(nil, "BORDER")
-	empty:SetPoint("TOPLEFT", BAR_BORDER, -BAR_BORDER)
-	empty:SetPoint("BOTTOMRIGHT", -BAR_BORDER, BAR_BORDER)
+	empty:SetPoint("TOPLEFT", border, -border)
+	empty:SetPoint("BOTTOMRIGHT", -border, border)
 	empty:SetColorTexture(unpack(BAR_EMPTY_COLOR))
 
 	bar.fill = bar:CreateTexture(nil, "ARTWORK")
 	if bar.vertical then
-		bar.fill:SetPoint("BOTTOMLEFT", BAR_BORDER, BAR_BORDER)
-		bar.fill:SetPoint("BOTTOMRIGHT", -BAR_BORDER, BAR_BORDER)
+		bar.fill:SetPoint("BOTTOMLEFT", border, border)
+		bar.fill:SetPoint("BOTTOMRIGHT", -border, border)
 	else
-		bar.fill:SetPoint("TOPLEFT", BAR_BORDER, -BAR_BORDER)
-		bar.fill:SetPoint("BOTTOMLEFT", BAR_BORDER, BAR_BORDER)
+		bar.fill:SetPoint("TOPLEFT", border, -border)
+		bar.fill:SetPoint("BOTTOMLEFT", border, border)
 	end
 	return bar
 end
