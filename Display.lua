@@ -14,10 +14,20 @@ local panes = {
 	inspect   = { unit = nil,      prefix = "Inspect",   showDurability = false },
 }
 
--- The marker style the player picked (iLvLrDB.style). Until the Modern
--- style is built, every style draws as Legacy.
+-- The marker style the player picked (iLvLrDB.style), or Legacy if the
+-- saved name is not a known style.
 local function activeRenderer()
 	return ns.renderers[ns.db.style] or ns.renderers.legacy
+end
+
+-- Hides one slot's markers in every style but active (all styles when
+-- active is nil), so switching style takes the old style's markers away.
+local function hideOtherStyles(pane, slotName, active)
+	for _, renderer in pairs(ns.renderers) do
+		if renderer ~= active then
+			renderer.hideSlot(pane, slotName)
+		end
+	end
 end
 
 -- Redraws every marker on every slot of a pane, with item levels colored
@@ -29,6 +39,7 @@ local function updatePane(pane, avgIlvl)
 	for _, slot in ipairs(ns.slots) do
 		local button = _G[pane.prefix .. slot.name]
 		local iLevel = ns.fetchIlvl(slot.name, pane.unit)
+		hideOtherStyles(pane, slot.name, renderer)
 		if iLevel then
 			renderer.drawSlot(pane, button, slot, iLevel, avgIlvl)
 		else
@@ -91,12 +102,12 @@ function ns.updateInspect(unit)
 	end
 end
 
--- Hides every inspect marker and the side panel, so the last player's
--- values are not shown for the next one before their data arrives.
+-- Hides every inspect marker, in every style, and the side panel, so the
+-- last player's values are not shown for the next one before their data
+-- arrives.
 function ns.hideInspect()
-	local renderer = activeRenderer()
 	for _, slot in ipairs(ns.slots) do
-		renderer.hideSlot(panes.inspect, slot.name)
+		hideOtherStyles(panes.inspect, slot.name, nil)
 	end
 	if inspectPanel then
 		inspectPanel:Hide()
