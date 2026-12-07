@@ -15,5 +15,6 @@ Options.xml
 InspectPanel.xml
 ItemInfo.lua
 Enchants.lua
+Legacy.lua
 Display.lua
 Core.lua
