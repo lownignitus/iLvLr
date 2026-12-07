@@ -1,0 +1,56 @@
+-- Title: iLvLr
+-- Author: JerichoHM, LownIgnitus
+-- Desc: Saved settings (iLvLrDB and its defaults) and the /ilvlr command
+
+local addonName, ns = ...
+
+SLASH_ILVLR1, SLASH_ILVLR2 = '/ilvlr', '/iLvLr'
+
+-- Every setting, with the value a character starts with. A setting added
+-- here later is filled in for existing characters on their next login.
+-- Options.lua reads these too, for the options panel's defaults.
+ns.defaults = {
+	durability = true,
+	color      = true,
+}
+
+-- Runs on ADDON_LOADED, when the client has just loaded iLvLrDB from this
+-- character's saved variables (nil on a character that never had it).
+-- Fills in missing settings and makes the table available as ns.db.
+function ns.iLvLrVariableCheck()
+	iLvLrDB = iLvLrDB or {}
+	for key, value in pairs(ns.defaults) do
+		if iLvLrDB[key] == nil then
+			iLvLrDB[key] = value
+		end
+	end
+	ns.db = iLvLrDB
+
+	if ns.db.durability == false then
+		ns.iDuraToggle(false)
+	end
+end
+
+-- Prints a setting's new state, in green for on and red for off.
+local function printToggled(label, on)
+	if on then
+		print(label .. " turned |cff00ff00on|r!")
+	else
+		print(label .. " turned |cffff0000off|r!")
+	end
+end
+
+-- /ilvlr opens the options page. The two toggles go through the page's
+-- settings, so the change is applied the same way as clicking a checkbox.
+function SlashCmdList.ILVLR(msg)
+	msg = strlower(msg)
+	if msg == "durability" then
+		ns.settings.durability:SetValue(not ns.db.durability)
+		printToggled("Durability", ns.db.durability)
+	elseif msg == "color" or msg == "colour" then -- "colour" kept for existing users
+		ns.settings.color:SetValue(not ns.db.color)
+		printToggled("ilvl color", ns.db.color)
+	else
+		Settings.OpenToCategory(ns.optionsCategory:GetID())
+	end
+end

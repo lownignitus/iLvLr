@@ -1,0 +1,61 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://www.blizzard.com/wow/ui/ ..\FrameXML\UI.xsd">
+	<!-- The side panel beside the inspect frame, showing the inspected player's
+	     average item level. It mirrors the Item Level section of the character
+	     pane's stats panel and reuses Blizzard's pieces from CharacterFrame.xml:
+	     the CharacterStatFrameCategoryTemplate header, the
+	     UI-Character-Info-ItemLevel-Bounce background and the Game15Font_o1
+	     number. The inspect UI loads on demand, so Display.lua creates the panel
+	     from this template once Blizzard_InspectUI has loaded. -->
+	<Frame name="iLvLrInspectPanelTemplate" virtual="true">
+		<Size x="215" y="110"/>
+		<KeyValues>
+			<!-- Read by the NineSlice child: the same metal border as the
+			     character and inspect frames, without the portrait. -->
+			<KeyValue key="layoutType" value="ButtonFrameTemplateNoPortrait" type="string"/>
+		</KeyValues>
+		<Layers>
+			<Layer level="BACKGROUND" textureSubLevel="-6">
+				<!-- Same background and offsets as ButtonFrameBaseTemplate. -->
+				<Texture parentKey="Bg" file="Interface\FrameGeneral\UI-Background-Rock" horizTile="true" vertTile="true">
+					<Anchors>
+						<Anchor point="TOPLEFT" x="2" y="-21"/>
+						<Anchor point="BOTTOMRIGHT" x="-2" y="2"/>
+					</Anchors>
+				</Texture>
+			</Layer>
+		</Layers>
+		<Frames>
+			<Frame parentKey="NineSlice" inherits="NineSlicePanelTemplate"/>
+			<Frame parentKey="Category" inherits="CharacterStatFrameCategoryTemplate">
+				<KeyValues>
+					<KeyValue key="titleText" value="STAT_AVERAGE_ITEM_LEVEL" type="global"/>
+				</KeyValues>
+				<Anchors>
+					<Anchor point="TOP" x="0" y="-28"/>
+				</Anchors>
+			</Frame>
+			<Frame parentKey="ItemLevel">
+				<Size x="187" y="29"/>
+				<Anchors>
+					<Anchor point="TOP" relativeKey="$parent.Category" relativePoint="BOTTOM"/>
+				</Anchors>
+				<Layers>
+					<Layer level="BORDER">
+						<Texture parentKey="Background" atlas="UI-Character-Info-ItemLevel-Bounce" useAtlasSize="true" alpha="0.3">
+							<Anchors>
+								<Anchor point="CENTER"/>
+							</Anchors>
+						</Texture>
+					</Layer>
+					<Layer level="ARTWORK">
+						<FontString parentKey="Value" inherits="Game15Font_o1">
+							<Anchors>
+								<Anchor point="CENTER" x="0" y="-1"/>
+							</Anchors>
+						</FontString>
+					</Layer>
+				</Layers>
+			</Frame>
+		</Frames>
+	</Frame>
+</Ui>
