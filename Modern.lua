@@ -401,13 +401,15 @@ end
 -- Goal rings in Blizzard's Item Level row on the character pane
 -- (CharacterStatsPane.ItemLevelFrame, 187 by 29 units): season max at the
 -- row's left end, next dungeon then next raid at its right end, as in the
--- mockup. Sizes in units at UI scale 1. In-progress rings are amber; a met
--- goal is a full ring in the done color.
-local GOAL_SIZE  = 20
+-- mockup. Sizes in units at UI scale 1: the rings match the slot rings
+-- and nearly fill the row's height (29), so the symbols inside are big
+-- enough to make out. In-progress rings are amber; a met goal is a full
+-- ring in the done color.
+local GOAL_SIZE  = 26
 local GOAL_EDGE  = 3
 local GOAL_INSET = 7 -- from the row's ends
 local GOAL_GAP   = 5 -- between the dungeon and raid rings
-local GOAL_ICON  = 12
+local GOAL_ICON  = GOAL_SIZE - 2 * GOAL_EDGE -- fills the center
 local GOAL_COLOR        = { 0.910, 0.722, 0.290 } -- #e8b84a amber
 local GOAL_TRACK_COLOR  = { 0.227, 0.192, 0.161 } -- #3a3129
 local GOAL_CENTER_COLOR = { 0.059, 0.043, 0.031 } -- #0f0b08
