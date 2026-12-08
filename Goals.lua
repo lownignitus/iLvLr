@@ -34,14 +34,22 @@ local function highestRequirement(count, getEntry, difficulty)
 	return highest
 end
 
--- The goal rings show at max level only: below it, gear is replaced too
--- often for item level goals to mean much, and the group finder's
--- requirements are for max level content.
-function ns.goalsShown()
-	return UnitLevel("player") >= GetMaxLevelForPlayerExpansion()
+-- The level at which Blizzard first shows the Item Level row the rings sit
+-- in (MIN_PLAYER_LEVEL_FOR_ITEM_LEVEL_DISPLAY in PaperDollFrame.lua). The
+-- max level goal counts from here.
+local FIRST_LEVEL = 10
+
+-- Below max level the item level goals mean little: gear is replaced too
+-- often, and the group finder's requirements are for max level content.
+-- So there is one goal instead, max level itself, which also shows leveling
+-- players that the goal rings exist.
+local function levelGoal(maxLevel)
+	return { key = "level", name = "Goal rings unlock at max level",
+		from = FIRST_LEVEL, required = maxLevel }
 end
 
--- The three goals in chain order. Each one starts where the one before it
+-- The goals to show. Below max level, only the max level goal. At max
+-- level, the three item level goals in chain order. Each one starts where the one before it
 -- ends, so a ring fills only across the item levels between two goals:
 --   dungeon: from the normal dungeon requirement to the Heroic one
 --   raid:    from Heroic to the current season's Raid Finder requirement
@@ -50,6 +58,11 @@ end
 -- over it. Each goal holds its key, a name for the tooltip, the item level
 -- it starts from and the one it requires.
 function ns.fetchGoals()
+	local maxLevel = GetMaxLevelForPlayerExpansion()
+	if UnitLevel("player") < maxLevel then
+		return { levelGoal(maxLevel) }
+	end
+
 	local normal = highestRequirement(GetNumRandomDungeons(), GetLFGRandomDungeonInfo, NORMAL_DUNGEON)
 	local candidates = {
 		{ key = "dungeon", name = "Heroic dungeons",
@@ -72,16 +85,31 @@ function ns.fetchGoals()
 	return goals
 end
 
--- How far the player is toward a goal, from 0 to 1, whether it is met,
--- and the average it was measured with (for the tooltip).
--- Uses the overall average (bags included), GetAverageItemLevel's first
--- return, which Blizzard's own group finder code compares against minGear
--- (QuickJoinToast.lua). The server's own check can't be seen.
-function ns.goalProgress(goal)
-	local average = GetAverageItemLevel()
-	if average >= goal.required then
-		return 1, true, average
+-- Where the player stands for a goal. For max level: the level plus the
+-- share of experience earned into it, so the ring moves between levels.
+-- For the item level goals: the overall average (bags included),
+-- GetAverageItemLevel's first return, which Blizzard's own group finder
+-- code compares against minGear (QuickJoinToast.lua). The server's own
+-- check can't be seen.
+local function currentValue(goal)
+	if goal.key == "level" then
+		local level = UnitLevel("player")
+		local needed = UnitXPMax("player")
+		if needed > 0 then
+			return level + UnitXP("player") / needed
+		end
+		return level
 	end
-	local progress = (average - goal.from) / (goal.required - goal.from)
-	return math.max(0, progress), false, average
+	return GetAverageItemLevel()
+end
+
+-- How far the player is toward a goal, from 0 to 1, whether it is met,
+-- and the value it was measured with (for the tooltip).
+function ns.goalProgress(goal)
+	local current = currentValue(goal)
+	if current >= goal.required then
+		return 1, true, current
+	end
+	local progress = (current - goal.from) / (goal.required - goal.from)
+	return math.max(0, progress), false, current
 end

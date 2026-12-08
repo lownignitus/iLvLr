@@ -22,6 +22,8 @@ function ns.iLvLrMain()
 	ns.eventFrame:RegisterEvent("ENCHANT_SPELL_COMPLETED")
 	ns.eventFrame:RegisterEvent("INSPECT_READY")
 	ns.eventFrame:RegisterEvent("CVAR_UPDATE")
+	ns.eventFrame:RegisterEvent("PLAYER_LEVEL_UP")
+	ns.eventFrame:RegisterEvent("PLAYER_XP_UPDATE")
 	ns.eventFrame:SetScript("OnEvent", ns.iLvLrOnEvent)
 
 	-- Blizzard loads its inspect UI the first time someone is inspected.
@@ -61,8 +63,16 @@ function ns.iLvLrOnEvent(self, event, what)
 		or event == "PLAYER_AVG_ITEM_LEVEL_UPDATE"
 		or event == "SOCKET_INFO_UPDATE"
 		or event == "ITEM_UPGRADE_MASTER_UPDATE"
-		or event == "ENCHANT_SPELL_COMPLETED" then
+		or event == "ENCHANT_SPELL_COMPLETED"
+		or event == "PLAYER_LEVEL_UP" then
 		queueRedraw()
+	elseif event == "PLAYER_XP_UPDATE" then
+		-- Experience changes with almost every kill and quest, and only the
+		-- max level ring shows it, so redraw only while the character pane
+		-- is open. Opening it redraws anyway.
+		if CharacterFrame:IsShown() then
+			queueRedraw()
+		end
 	elseif event == "INSPECT_READY" then
 		-- what is the GUID of the player whose data arrived. Other addons can
 		-- request inspects too, so only draw for the player the inspect frame

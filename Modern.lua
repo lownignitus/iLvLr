@@ -419,6 +419,7 @@ local GOAL_CENTER_COLOR = { 0.059, 0.043, 0.031 } -- #0f0b08
 -- Blacksmithing icon, an anvil, since it is about gear; picked in game
 -- from several candidates.
 local GOAL_SYMBOL = {
+	level   = { atlas = "Garr_LevelUpgradeArrow" },
 	season  = { file  = "Interface\\Icons\\Trade_BlackSmithing" },
 	dungeon = { atlas = "Dungeon" },
 	raid    = { atlas = "Raid" },
@@ -426,6 +427,7 @@ local GOAL_SYMBOL = {
 
 -- Each goal ring's tooltip title, by goal key, as in the mockup.
 local GOAL_TITLE = {
+	level   = "Max level",
 	season  = "Season maximum",
 	dungeon = "Next dungeon",
 	raid    = "Next raid",
@@ -514,10 +516,14 @@ local function getGoalRings()
 	if not goalRings then
 		local row = CharacterStatsPane.ItemLevelFrame
 		goalRings = {
+			level   = makeGoalRing(row, "level"),
 			season  = makeGoalRing(row, "season"),
 			dungeon = makeGoalRing(row, "dungeon"),
 			raid    = makeGoalRing(row, "raid"),
 		}
+		-- The max level ring takes the season max's place; the two never
+		-- show together.
+		goalRings.level:SetPoint("LEFT", row, "LEFT", GOAL_INSET, 0)
 		goalRings.season:SetPoint("LEFT", row, "LEFT", GOAL_INSET, 0)
 		goalRings.raid:SetPoint("RIGHT", row, "RIGHT", -GOAL_INSET, 0)
 		goalRings.dungeon:SetPoint("RIGHT", goalRings.raid, "LEFT", -GOAL_GAP, 0)
