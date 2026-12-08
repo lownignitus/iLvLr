@@ -56,7 +56,7 @@ function ns.fetchGoals()
 			required = highestRequirement(GetNumRandomDungeons(), GetLFGRandomDungeonInfo, HEROIC_DUNGEON) },
 		{ key = "raid", name = "Raid Finder",
 			required = highestRequirement(GetNumRFDungeons(), GetRFDungeonInfo) },
-		{ key = "season", name = "Season max",
+		{ key = "season", name = "Fully upgraded gear this season",
 			required = ns.seasonMaxIlvl },
 	}
 
@@ -72,15 +72,16 @@ function ns.fetchGoals()
 	return goals
 end
 
--- How far the player is toward a goal, from 0 to 1, and whether it is met.
+-- How far the player is toward a goal, from 0 to 1, whether it is met,
+-- and the average it was measured with (for the tooltip).
 -- Uses the overall average (bags included), GetAverageItemLevel's first
 -- return, which Blizzard's own group finder code compares against minGear
 -- (QuickJoinToast.lua). The server's own check can't be seen.
 function ns.goalProgress(goal)
 	local average = GetAverageItemLevel()
 	if average >= goal.required then
-		return 1, true
+		return 1, true, average
 	end
 	local progress = (average - goal.from) / (goal.required - goal.from)
-	return math.max(0, progress), false
+	return math.max(0, progress), false, average
 end

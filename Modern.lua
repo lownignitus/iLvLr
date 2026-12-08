@@ -421,11 +421,47 @@ local GOAL_ATLAS = {
 	raid    = "Raid",
 }
 
+-- Each goal ring's tooltip title, by goal key, as in the mockup.
+local GOAL_TITLE = {
+	season  = "Season maximum",
+	dungeon = "Next dungeon",
+	raid    = "Next raid",
+}
+
+-- Shows a goal ring's tooltip: which goal it is, the item level it
+-- requires against the player's, and how far along the ring is. The goal
+-- is the one drawGoals stored on the ring; progress is read on hover, so
+-- it is always current.
+local function showGoalTooltip(ring)
+	local goal = ring.goal
+	local progress, met, average = ns.goalProgress(goal)
+	average = floor(average)
+	GameTooltip:SetOwner(ring, "ANCHOR_RIGHT")
+	GameTooltip_SetTitle(GameTooltip, GOAL_TITLE[goal.key])
+	GameTooltip_AddHighlightLine(GameTooltip, goal.name)
+	if met then
+		GameTooltip_AddColoredLine(GameTooltip,
+			format("Requires %d, you have %d: met", goal.required, average), GREEN_FONT_COLOR)
+	else
+		GameTooltip_AddNormalLine(GameTooltip,
+			format("Requires %d, you have %d: %d to go", goal.required, average, goal.required - average))
+		GameTooltip_AddDisabledLine(GameTooltip,
+			format("%d%% of the way from %d", floor(progress * 100), goal.from))
+	end
+	GameTooltip:Show()
+end
+
 -- Creates one goal ring: a dark track, the progress swept over it
 -- clockwise from the top, a dark center on top of both, and the symbol.
 local function makeGoalRing(row, key)
 	local ring = CreateFrame("Frame", nil, row)
 	ring:SetSize(GOAL_SIZE, GOAL_SIZE)
+
+	-- Hovering shows the goal's tooltip instead of the Item Level row's.
+	-- Motion only, as on the enchant and gem icons, so clicks are not taken.
+	ring:EnableMouseMotion(true)
+	ring:SetScript("OnEnter", showGoalTooltip)
+	ring:SetScript("OnLeave", GameTooltip_Hide)
 
 	ring.track = makeCircle(ring, 0, 0)
 	ring.track:SetColorTexture(unpack(GOAL_TRACK_COLOR))
@@ -549,6 +585,7 @@ function modern.drawGoals()
 	for _, goal in ipairs(ns.fetchGoals()) do
 		local ring = rings[goal.key]
 		local progress, met = ns.goalProgress(goal)
+		ring.goal = goal
 		if met then
 			-- A full ring: the track itself in the done color, no sweep.
 			ring.track:SetColorTexture(unpack(palette().done))
