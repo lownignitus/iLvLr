@@ -48,12 +48,12 @@ local function updatePane(pane, avgIlvl)
 	end
 end
 
--- Draws the goal rings when the active style has them (Modern) and the
--- player is at max level, and hides them otherwise, so switching style or
--- leveling takes them away. Only the character pane has goals: another
+-- Draws the goal rings when the active style has them (Modern), the
+-- player is at max level and the goal rings setting is on, and hides them
+-- otherwise, so switching style or the setting takes them away. Only the character pane has goals: another
 -- player's group finder requirements can't be read.
 local function updateGoals(active)
-	local shown = ns.goalsShown()
+	local shown = ns.db.goals and ns.goalsShown()
 	for _, renderer in pairs(ns.renderers) do
 		if renderer.drawGoals then
 			if renderer == active and shown then

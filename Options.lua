@@ -72,12 +72,21 @@ function ns.createOptionsPanel()
 	Settings.CreateCheckbox(category, color,
 		"Show item levels 10 or more below your average item level in red, and 10 or more above it in green.")
 
+	local goals = Settings.RegisterAddOnSetting(category, "iLvLr_goals", "goals",
+		ns.db, Settings.VarType.Boolean, "Show goal rings", ns.defaults.goals)
+	goals:SetValueChangedCallback(function()
+		ns.updateAll()
+	end)
+	Settings.CreateCheckbox(category, goals,
+		"Modern style, at max level: show rings in the Item Level row for your progress toward the next Heroic dungeon and Raid Finder requirements and the season's maximum item level.")
+
 	addHeader(layout, "Slash commands")
 	addText(layout, "/ilvlr  opens this page")
 	addText(layout, "/ilvlr legacy  text markers")
 	addText(layout, "/ilvlr modern  icon markers")
 	addText(layout, "/ilvlr durability  turns durability on or off")
 	addText(layout, "/ilvlr color  turns item level colors on or off")
+	addText(layout, "/ilvlr goals  turns goal rings on or off")
 
 	addHeader(layout, "Markers")
 	addText(layout, "Item level: red is 10 or more below your average, green 10 or more above")
@@ -90,5 +99,5 @@ function ns.createOptionsPanel()
 	-- Kept for the slash commands, which open this page and change these
 	-- settings through it so the checkboxes always match.
 	ns.optionsCategory = category
-	ns.settings = { durability = durability, color = color, style = style }
+	ns.settings = { durability = durability, color = color, style = style, goals = goals }
 end
