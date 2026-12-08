@@ -38,8 +38,7 @@ function ns.createOptionsPanel()
 	addHeader(layout, "Display")
 
 	-- Marker style. Legacy is the default, so the markers look the same as
-	-- before until a player picks Modern. Until Modern is built, both draw
-	-- the same way.
+	-- before until a player picks Modern.
 	local style = Settings.RegisterAddOnSetting(category, "iLvLr_style", "style",
 		ns.db, Settings.VarType.String, "Marker style", ns.defaults.style)
 	style:SetValueChangedCallback(function()
@@ -48,7 +47,7 @@ function ns.createOptionsPanel()
 	local function styleOptions()
 		local container = Settings.CreateControlTextContainer()
 		container:Add("legacy", "Legacy", "Text markers: item level, durability percentage, and E and G letters.")
-		container:Add("modern", "Modern", "Icon markers: item level rings, a durability bar, and enchant and gem icons.")
+		container:Add("modern", "Modern", "Icon markers: item level rings, a durability bar, enchant and gem icons, and goal rings in the Item Level row.")
 		return container:GetData()
 	end
 	Settings.CreateDropdown(category, style, styleOptions,
@@ -78,7 +77,7 @@ function ns.createOptionsPanel()
 		ns.updateAll()
 	end)
 	Settings.CreateCheckbox(category, goals,
-		"Modern style, at max level: show rings in the Item Level row for your progress toward the next Heroic dungeon and Raid Finder requirements and the season's maximum item level.")
+		"Modern style only. Shows rings in the Item Level row: while leveling, your progress to max level; at max level, your progress toward the next Heroic dungeon and Raid Finder requirements and the season's maximum item level.")
 
 	addHeader(layout, "Slash commands")
 	addText(layout, "/ilvlr  opens this page")
