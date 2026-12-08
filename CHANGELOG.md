@@ -1,10 +1,65 @@
 # iLvLr Changelog
 
-## Unreleased
+## [3.5.0] - December 07, 2026
+
+### Bug Fixes
+
+- Use an anvil for the season max goal ring ([afd360e](https://github.com/lownignitus/iLvLr/commit/afd360e6541126fb6f7324488def5ec661d2932e))
+- Enlarge the goal rings so their icons read ([1cfff89](https://github.com/lownignitus/iLvLr/commit/1cfff890b21cf513fa511908cbe0ac6674f7d106))
+- Use small-size icons in the goal rings ([cb9fd3b](https://github.com/lownignitus/iLvLr/commit/cb9fd3b82c64b82aef8957124f5500acc9797860))
+- Enlarge enchant and gem icons and center them on the ring ([3ffeac3](https://github.com/lownignitus/iLvLr/commit/3ffeac35e611cf57e36f0fda48bea18f4dfd11f9))
+- Widen durability bars so they stand out ([2a5d15d](https://github.com/lownignitus/iLvLr/commit/2a5d15da73a1df589930a69ba23b1a9a096000f0))
+- Round durability bar sizes to whole screen pixels ([ddc81d3](https://github.com/lownignitus/iLvLr/commit/ddc81d34ea372050cc3c75eac5bf032d5d1fa33c))
+- Nudge item level numbers right to look centered ([52a496a](https://github.com/lownignitus/iLvLr/commit/52a496a0995c64818eabc9a341fa1a9b1ef8030f))
+- Center item level numbers inside their rings ([f3a2597](https://github.com/lownignitus/iLvLr/commit/f3a25976c2572c972a9089ef851949c67d64d0bc))
 
 ### Documentation
 
+- Describe the Modern style and goal rings ([ccc37f1](https://github.com/lownignitus/iLvLr/commit/ccc37f179d23a75857168e9edfa6c9fe222c0870))
+- Describe goal rings and drop a stale comment ([2d60fa4](https://github.com/lownignitus/iLvLr/commit/2d60fa429db7e987eec43109538597cd84032bab))
+- Add a status note on continued development ([c528be2](https://github.com/lownignitus/iLvLr/commit/c528be2c7bd853f30b41fec04b0ff9bdd873f225))
 - Add a README ([183eb99](https://github.com/lownignitus/iLvLr/commit/183eb99a54ef4cd863a7546c40f5137c00e142aa))
+
+### Maintenance
+
+- Leave .github out of archives ([6af820e](https://github.com/lownignitus/iLvLr/commit/6af820ed74b2882ce586261b8a4c3195fb806733))
+- Leave tooling out of GitHub source archives ([55df11a](https://github.com/lownignitus/iLvLr/commit/55df11a3e832fd6a231baf3b2e51ebe4be95eacd))
+- Add .pkgmeta for the CurseForge packager ([8ba13ce](https://github.com/lownignitus/iLvLr/commit/8ba13ce06db5e11787457b7bc9bf535933d25c3d))
+- Link commits to the upstream repo ([2ff737d](https://github.com/lownignitus/iLvLr/commit/2ff737de6f015bd4dbad51b9557e37365c38b530))
+
+### New Features
+
+- Announce the Modern style once per account ([1ab5701](https://github.com/lownignitus/iLvLr/commit/1ab5701d16af6fcc0f0de5130899ca6feff77f4e))
+- Explain the max level ring in its tooltip ([8b3ae82](https://github.com/lownignitus/iLvLr/commit/8b3ae82f20a4fd2b10f9f0acc8aa047f833de53d))
+- Show a max level ring while leveling ([bb7a90a](https://github.com/lownignitus/iLvLr/commit/bb7a90ae4280dde77d118a6d0388ea11a311b6e5))
+- Add a setting to show or hide the goal rings ([3704a1a](https://github.com/lownignitus/iLvLr/commit/3704a1a9c505b2661669ff6866dec3b8697e66d7))
+- Show a tooltip on each goal ring ([0ba221e](https://github.com/lownignitus/iLvLr/commit/0ba221ec9009770038e435671a064c06eabd9f23))
+- Draw goal rings in the Item Level row ([364e396](https://github.com/lownignitus/iLvLr/commit/364e39604d077300ccbf8fc8d8e1cc663a0c632f))
+- Read item level goals from the group finder ([6227ea5](https://github.com/lownignitus/iLvLr/commit/6227ea5065c69b0f2789e07eaf1b9360783c2238))
+- Move rings in on panes without durability bars ([150c93a](https://github.com/lownignitus/iLvLr/commit/150c93a5cf5873752d7cce2a763bba99666eebc0))
+- Follow the game's colorblind mode ([d420329](https://github.com/lownignitus/iLvLr/commit/d420329ae8a0e7f46376fc04136569140eedf69b))
+- Show items at the season max in light blue with a glow ([8e6a9b9](https://github.com/lownignitus/iLvLr/commit/8e6a9b999c43cc64d6bdb91d5f827941f6be7036))
+- Show tooltips on the enchant and gem icons ([bc52221](https://github.com/lownignitus/iLvLr/commit/bc522218efa4436c905f507983ef8ef6113e9364))
+- Read enchant text and gem links for tooltips ([8198876](https://github.com/lownignitus/iLvLr/commit/81988765240099539783f2650124c0925fe6f4b5))
+- Check enchants at every level, not only max level ([d7acb23](https://github.com/lownignitus/iLvLr/commit/d7acb239e7dda0619b70cd5a75a916faa256190e))
+- Add enchant and gem icons beside the item level ring ([e3050f9](https://github.com/lownignitus/iLvLr/commit/e3050f9e8baa57999a025e89f621666705035b3a))
+- Add fetchGemIDs to list each socket's gem ([12772b9](https://github.com/lownignitus/iLvLr/commit/12772b966aca0f36fb75a57e48cca420aeb807ce))
+- Add durability bars to the Modern style ([8e61bff](https://github.com/lownignitus/iLvLr/commit/8e61bff7946b3433a315fb8c180d92f052a28150))
+- Draw item levels as colored rings in the Modern style ([ceb1bc3](https://github.com/lownignitus/iLvLr/commit/ceb1bc3818b7f575e50c928b8d901f0f6de66753))
+- Add /ilvlr legacy and /ilvlr modern ([ce3fc3b](https://github.com/lownignitus/iLvLr/commit/ce3fc3b930ccca9f584bb6596afc42b5a276fd17))
+- Add a marker style setting, Legacy by default ([f1dfe6b](https://github.com/lownignitus/iLvLr/commit/f1dfe6b91f5eb83d60b4b68b7ebdcbc7e2e824e0))
+
+### Refactored
+
+- Move Legacy marker drawing into its own renderer ([40f3d38](https://github.com/lownignitus/iLvLr/commit/40f3d383641a3178ad588165d881475ce2b82041))
+
+### ci
+
+- Create a GitHub release with an installable zip on each tag ([59b950c](https://github.com/lownignitus/iLvLr/commit/59b950c6aa108296d126e38d6946a61b7bd11c1c))
+
+### revert
+
+- Drop the item level number nudge ([f9b3c7a](https://github.com/lownignitus/iLvLr/commit/f9b3c7ab38fde3002ec61cc0dd07660a7441a134))
 
 ## [3.4.0] - December 07, 2026
 
