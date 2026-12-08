@@ -414,13 +414,14 @@ local GOAL_COLOR        = { 0.910, 0.722, 0.290 } -- #e8b84a amber
 local GOAL_TRACK_COLOR  = { 0.227, 0.192, 0.161 } -- #3a3129
 local GOAL_CENTER_COLOR = { 0.059, 0.043, 0.031 } -- #0f0b08
 
--- Each goal's symbol. Dungeon and Raid are the world map's entrance pins
--- (MapLegendData). The season max's crown is a guess at a fitting atlas,
--- to be checked in game.
-local GOAL_ATLAS = {
-	season  = "titleprestige-starcrown",
-	dungeon = "Dungeon",
-	raid    = "Raid",
+-- Each goal's symbol: an atlas, or an icon file. Dungeon and Raid are the
+-- world map's entrance pins (MapLegendData). The season max is the
+-- Blacksmithing icon, an anvil, since it is about gear; picked in game
+-- from several candidates.
+local GOAL_SYMBOL = {
+	season  = { file  = "Interface\\Icons\\Trade_BlackSmithing" },
+	dungeon = { atlas = "Dungeon" },
+	raid    = { atlas = "Raid" },
 }
 
 -- Each goal ring's tooltip title, by goal key, as in the mockup.
@@ -489,10 +490,20 @@ local function makeGoalRing(row, key)
 	top:SetFrameLevel(ring.fill:GetFrameLevel() + 1)
 	local center = makeCircle(top, 0, GOAL_EDGE)
 	center:SetColorTexture(unpack(GOAL_CENTER_COLOR))
-	ring.icon = top:CreateTexture(nil, "OVERLAY")
-	ring.icon:SetAtlas(GOAL_ATLAS[key])
-	ring.icon:SetSize(GOAL_ICON, GOAL_ICON)
-	ring.icon:SetPoint("CENTER")
+	local symbol = GOAL_SYMBOL[key]
+	if symbol.file then
+		-- An icon file is a full square picture, so it is cut round to the
+		-- ring's center, like the gem icons; otherwise its corners would
+		-- cover the ring's edge.
+		ring.icon = makeCircle(top, 1, GOAL_EDGE)
+		ring.icon:SetTexture(symbol.file)
+	else
+		-- An atlas symbol is a shape on a clear background and needs no mask.
+		ring.icon = top:CreateTexture(nil, "OVERLAY")
+		ring.icon:SetAtlas(symbol.atlas)
+		ring.icon:SetSize(GOAL_ICON, GOAL_ICON)
+		ring.icon:SetPoint("CENTER")
+	end
 	return ring
 end
 
