@@ -407,18 +407,20 @@ local GOAL_SIZE  = 20
 local GOAL_EDGE  = 3
 local GOAL_INSET = 7 -- from the row's ends
 local GOAL_GAP   = 5 -- between the dungeon and raid rings
-local GOAL_ICON  = 12
+local GOAL_ICON  = 14 -- fills the center: GOAL_SIZE less both edges
 local GOAL_COLOR        = { 0.910, 0.722, 0.290 } -- #e8b84a amber
 local GOAL_TRACK_COLOR  = { 0.227, 0.192, 0.161 } -- #3a3129
 local GOAL_CENTER_COLOR = { 0.059, 0.043, 0.031 } -- #0f0b08
 
--- Each goal's symbol. Dungeon and Raid are the world map's entrance pins
--- (MapLegendData). The season max's crown is a guess at a fitting atlas,
--- to be checked in game.
+-- Each goal's symbol, from art Blizzard draws for small sizes: the quest
+-- log's dungeon and raid quest type icons (QUEST_TAG_ATLAS in
+-- Constants.lua), and for the season max the green arrow the equipment
+-- flyout shows on an item that would be an upgrade (EquipmentFlyout.xml),
+-- since the season max is the top of the upgrade track.
 local GOAL_ATLAS = {
-	season  = "titleprestige-starcrown",
-	dungeon = "Dungeon",
-	raid    = "Raid",
+	season  = "bags-greenarrow",
+	dungeon = "questlog-questtypeicon-dungeon",
+	raid    = "questlog-questtypeicon-raid",
 }
 
 -- Each goal ring's tooltip title, by goal key, as in the mockup.
