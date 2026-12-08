@@ -27,6 +27,14 @@ ns.slots = {
 	{ name = "Trinket1Slot",      side = "right" },
 }
 
+-- The current season's maximum item level: Myth track gear fully upgraded
+-- (6/6) in Midnight Season 2 (patch 12.1). Items at or above it are done,
+-- with nothing left to upgrade with crests; the Modern style shows them in
+-- light blue with a glow. A few drops and upgrades go higher (up to 344
+-- this season) and count as done too. No API reports this, so update it
+-- each season, along with the season named here.
+ns.seasonMaxIlvl = 334
+
 -- The expansion the enchant slot list below is for. The options page shows
 -- it, so update both together.
 ns.enchantExpansion = "Midnight"

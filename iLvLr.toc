@@ -2,10 +2,11 @@
 ## Title: iLvLr
 ## X-Curse-Project-ID: 34990
 ## Author: JerichoHM, LownIgnitus
-## Version: 3.4.0
+## Version: 3.5.0
 ## X-Date: 2026/12/07
 ## X-Website: https://github.com/lownignitus/iLvLr
 ## Notes: Tool to help gearing a character
+## SavedVariables: iLvLrAccountDB
 ## SavedVariablesPerCharacter: iLvLrDB
 
 Data.lua
@@ -15,5 +16,8 @@ Options.xml
 InspectPanel.xml
 ItemInfo.lua
 Enchants.lua
+Goals.lua
+Legacy.lua
+Modern.lua
 Display.lua
 Core.lua
