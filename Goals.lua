@@ -44,8 +44,7 @@ local FIRST_LEVEL = 10
 -- So there is one goal instead, max level itself, which also shows leveling
 -- players that the goal rings exist.
 local function levelGoal(maxLevel)
-	return { key = "level", name = "Goal rings unlock at max level",
-		from = FIRST_LEVEL, required = maxLevel }
+	return { key = "level", from = FIRST_LEVEL, required = maxLevel }
 end
 
 -- The goals to show. Below max level, only the max level goal. At max
@@ -56,7 +55,8 @@ end
 --   season:  from Raid Finder to the season max (hand-kept in Data.lua)
 -- A goal whose requirement can't be read is left out and the chain closes
 -- over it. Each goal holds its key, a name for the tooltip, the item level
--- it starts from and the one it requires.
+-- it starts from and the one it requires, and the name of the goal before
+-- it in the chain, if any (the tooltip says a ring starts after it).
 function ns.fetchGoals()
 	local maxLevel = GetMaxLevelForPlayerExpansion()
 	if UnitLevel("player") < maxLevel then
@@ -74,12 +74,12 @@ function ns.fetchGoals()
 	}
 
 	local goals = {}
-	local from = normal
+	local from, previous = normal, nil
 	for _, goal in ipairs(candidates) do
 		if goal.required > from then
-			goal.from = from
+			goal.from, goal.previous = from, previous
 			goals[#goals + 1] = goal
-			from = goal.required
+			from, previous = goal.required, goal.name
 		end
 	end
 	return goals

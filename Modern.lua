@@ -433,25 +433,60 @@ local GOAL_TITLE = {
 	raid    = "Next raid",
 }
 
--- Shows a goal ring's tooltip: which goal it is, the item level it
--- requires against the player's, and how far along the ring is. The goal
--- is the one drawGoals stored on the ring; progress is read on hover, so
--- it is always current.
-local function showGoalTooltip(ring)
-	local goal = ring.goal
-	local progress, met, average = ns.goalProgress(goal)
-	average = floor(average)
-	GameTooltip:SetOwner(ring, "ANCHOR_RIGHT")
-	GameTooltip_SetTitle(GameTooltip, GOAL_TITLE[goal.key])
+-- The max level ring's tooltip: the player's level against max level,
+-- and what max level unlocks, so leveling players learn the goal rings
+-- exist. A player who has turned experience off is told so, since the
+-- ring then stays where it is.
+local function addLevelTooltip(goal, current)
+	local level = floor(current)
+	GameTooltip_AddNormalLine(GameTooltip,
+		format("Level %d of %d: %d to go", level, goal.required, goal.required - level))
+	if IsXPUserDisabled() then
+		GameTooltip_AddColoredLine(GameTooltip, "Experience gain is turned off", RED_FONT_COLOR)
+	end
+	GameTooltip_AddBlankLineToTooltip(GameTooltip)
+	GameTooltip_AddDisabledLine(GameTooltip,
+		"At max level, goal rings appear here for the next Heroic dungeon, the next Raid Finder, and the season's maximum item level.",
+		true)
+end
+
+-- An item level goal's tooltip: what it is, the item level it requires
+-- against the player's, and how far along the ring is. A ring not reached
+-- yet (still below where it starts) says where it starts instead of 0%.
+local function addItemLevelTooltip(goal, progress, met, current)
+	local average = floor(current)
 	GameTooltip_AddHighlightLine(GameTooltip, goal.name)
 	if met then
 		GameTooltip_AddColoredLine(GameTooltip,
 			format("Requires %d, you have %d: met", goal.required, average), GREEN_FONT_COLOR)
+		return
+	end
+	GameTooltip_AddNormalLine(GameTooltip,
+		format("Requires %d, you have %d: %d to go", goal.required, average, goal.required - average))
+	if current < goal.from then
+		if goal.previous then
+			GameTooltip_AddDisabledLine(GameTooltip,
+				format("Starts at %d, after %s", goal.from, goal.previous))
+		else
+			GameTooltip_AddDisabledLine(GameTooltip, format("Starts at %d", goal.from))
+		end
 	else
-		GameTooltip_AddNormalLine(GameTooltip,
-			format("Requires %d, you have %d: %d to go", goal.required, average, goal.required - average))
 		GameTooltip_AddDisabledLine(GameTooltip,
 			format("%d%% of the way from %d", floor(progress * 100), goal.from))
+	end
+end
+
+-- Shows a goal ring's tooltip. The goal is the one drawGoals stored on the
+-- ring; progress is read on hover, so it is always current.
+local function showGoalTooltip(ring)
+	local goal = ring.goal
+	local progress, met, current = ns.goalProgress(goal)
+	GameTooltip:SetOwner(ring, "ANCHOR_RIGHT")
+	GameTooltip_SetTitle(GameTooltip, GOAL_TITLE[goal.key])
+	if goal.key == "level" then
+		addLevelTooltip(goal, current)
+	else
+		addItemLevelTooltip(goal, progress, met, current)
 	end
 	GameTooltip:Show()
 end
