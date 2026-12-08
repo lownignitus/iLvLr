@@ -38,8 +38,7 @@ function ns.createOptionsPanel()
 	addHeader(layout, "Display")
 
 	-- Marker style. Legacy is the default, so the markers look the same as
-	-- before until a player picks Modern. Until Modern is built, both draw
-	-- the same way.
+	-- before until a player picks Modern.
 	local style = Settings.RegisterAddOnSetting(category, "iLvLr_style", "style",
 		ns.db, Settings.VarType.String, "Marker style", ns.defaults.style)
 	style:SetValueChangedCallback(function()
@@ -48,7 +47,7 @@ function ns.createOptionsPanel()
 	local function styleOptions()
 		local container = Settings.CreateControlTextContainer()
 		container:Add("legacy", "Legacy", "Text markers: item level, durability percentage, and E and G letters.")
-		container:Add("modern", "Modern", "Icon markers: item level rings, a durability bar, and enchant and gem icons.")
+		container:Add("modern", "Modern", "Icon markers: item level rings, a durability bar, enchant and gem icons, and goal rings in the Item Level row.")
 		return container:GetData()
 	end
 	Settings.CreateDropdown(category, style, styleOptions,
@@ -72,12 +71,21 @@ function ns.createOptionsPanel()
 	Settings.CreateCheckbox(category, color,
 		"Show item levels 10 or more below your average item level in red, and 10 or more above it in green.")
 
+	local goals = Settings.RegisterAddOnSetting(category, "iLvLr_goals", "goals",
+		ns.db, Settings.VarType.Boolean, "Show goal rings", ns.defaults.goals)
+	goals:SetValueChangedCallback(function()
+		ns.updateAll()
+	end)
+	Settings.CreateCheckbox(category, goals,
+		"Modern style only. Shows rings in the Item Level row: while leveling, your progress to max level; at max level, your progress toward the next Heroic dungeon and Raid Finder requirements and the season's maximum item level.")
+
 	addHeader(layout, "Slash commands")
 	addText(layout, "/ilvlr  opens this page")
 	addText(layout, "/ilvlr legacy  text markers")
 	addText(layout, "/ilvlr modern  icon markers")
 	addText(layout, "/ilvlr durability  turns durability on or off")
 	addText(layout, "/ilvlr color  turns item level colors on or off")
+	addText(layout, "/ilvlr goals  turns goal rings on or off")
 
 	addHeader(layout, "Markers")
 	addText(layout, "Item level: red is 10 or more below your average, green 10 or more above")
@@ -90,5 +98,5 @@ function ns.createOptionsPanel()
 	-- Kept for the slash commands, which open this page and change these
 	-- settings through it so the checkboxes always match.
 	ns.optionsCategory = category
-	ns.settings = { durability = durability, color = color, style = style }
+	ns.settings = { durability = durability, color = color, style = style, goals = goals }
 end

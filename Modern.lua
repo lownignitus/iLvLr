@@ -1,6 +1,6 @@
 -- Title: iLvLr
 -- Author: JerichoHM, LownIgnitus
--- Desc: The Modern marker style: item level rings, durability bars, and enchant and gem icons
+-- Desc: The Modern marker style: item level rings, durability bars, enchant and gem icons, and goal rings
 
 local addonName, ns = ...
 
@@ -398,6 +398,174 @@ local function hideIcons(pane, slotName)
 	end
 end
 
+-- Goal rings in Blizzard's Item Level row on the character pane
+-- (CharacterStatsPane.ItemLevelFrame, 187 by 29 units): season max at the
+-- row's left end, next dungeon then next raid at its right end, as in the
+-- mockup. Sizes in units at UI scale 1: the rings match the slot rings
+-- and nearly fill the row's height (29), so the symbols inside are big
+-- enough to make out. In-progress rings are amber; a met goal is a full
+-- ring in the done color.
+local GOAL_SIZE  = 26
+local GOAL_EDGE  = 3
+local GOAL_INSET = 7 -- from the row's ends
+local GOAL_GAP   = 5 -- between the dungeon and raid rings
+local GOAL_ICON  = GOAL_SIZE - 2 * GOAL_EDGE -- fills the center
+local GOAL_COLOR        = { 0.910, 0.722, 0.290 } -- #e8b84a amber
+local GOAL_TRACK_COLOR  = { 0.227, 0.192, 0.161 } -- #3a3129
+local GOAL_CENTER_COLOR = { 0.059, 0.043, 0.031 } -- #0f0b08
+
+-- Each goal's symbol: an atlas, or an icon file. Dungeon and Raid are the
+-- world map's entrance pins (MapLegendData). The season max is the
+-- Blacksmithing icon, an anvil, since it is about gear; picked in game
+-- from several candidates.
+local GOAL_SYMBOL = {
+	level   = { atlas = "Garr_LevelUpgradeArrow" },
+	season  = { file  = "Interface\\Icons\\Trade_BlackSmithing" },
+	dungeon = { atlas = "Dungeon" },
+	raid    = { atlas = "Raid" },
+}
+
+-- Each goal ring's tooltip title, by goal key, as in the mockup.
+local GOAL_TITLE = {
+	level   = "Max level",
+	season  = "Season maximum",
+	dungeon = "Next dungeon",
+	raid    = "Next raid",
+}
+
+-- The max level ring's tooltip: the player's level against max level,
+-- and what max level unlocks, so leveling players learn the goal rings
+-- exist. A player who has turned experience off is told so, since the
+-- ring then stays where it is.
+local function addLevelTooltip(goal, current)
+	local level = floor(current)
+	GameTooltip_AddNormalLine(GameTooltip,
+		format("Level %d of %d: %d to go", level, goal.required, goal.required - level))
+	if IsXPUserDisabled() then
+		GameTooltip_AddColoredLine(GameTooltip, "Experience gain is turned off", RED_FONT_COLOR)
+	end
+	GameTooltip_AddBlankLineToTooltip(GameTooltip)
+	GameTooltip_AddDisabledLine(GameTooltip,
+		"At max level, goal rings appear here for the next Heroic dungeon, the next Raid Finder, and the season's maximum item level.",
+		true)
+end
+
+-- An item level goal's tooltip: what it is, the item level it requires
+-- against the player's, and how far along the ring is. A ring not reached
+-- yet (still below where it starts) says where it starts instead of 0%.
+local function addItemLevelTooltip(goal, progress, met, current)
+	local average = floor(current)
+	GameTooltip_AddHighlightLine(GameTooltip, goal.name)
+	if met then
+		GameTooltip_AddColoredLine(GameTooltip,
+			format("Requires %d, you have %d: met", goal.required, average), GREEN_FONT_COLOR)
+		return
+	end
+	GameTooltip_AddNormalLine(GameTooltip,
+		format("Requires %d, you have %d: %d to go", goal.required, average, goal.required - average))
+	if current < goal.from then
+		if goal.previous then
+			GameTooltip_AddDisabledLine(GameTooltip,
+				format("Starts at %d, after %s", goal.from, goal.previous))
+		else
+			GameTooltip_AddDisabledLine(GameTooltip, format("Starts at %d", goal.from))
+		end
+	else
+		GameTooltip_AddDisabledLine(GameTooltip,
+			format("%d%% of the way from %d", floor(progress * 100), goal.from))
+	end
+end
+
+-- Shows a goal ring's tooltip. The goal is the one drawGoals stored on the
+-- ring; progress is read on hover, so it is always current.
+local function showGoalTooltip(ring)
+	local goal = ring.goal
+	local progress, met, current = ns.goalProgress(goal)
+	GameTooltip:SetOwner(ring, "ANCHOR_RIGHT")
+	GameTooltip_SetTitle(GameTooltip, GOAL_TITLE[goal.key])
+	if goal.key == "level" then
+		addLevelTooltip(goal, current)
+	else
+		addItemLevelTooltip(goal, progress, met, current)
+	end
+	GameTooltip:Show()
+end
+
+-- Creates one goal ring: a dark track, the progress swept over it
+-- clockwise from the top, a dark center on top of both, and the symbol.
+local function makeGoalRing(row, key)
+	local ring = CreateFrame("Frame", nil, row)
+	ring:SetSize(GOAL_SIZE, GOAL_SIZE)
+
+	-- Hovering shows the goal's tooltip instead of the Item Level row's.
+	-- Motion only, as on the enchant and gem icons, so clicks are not taken.
+	ring:EnableMouseMotion(true)
+	ring:SetScript("OnEnter", showGoalTooltip)
+	ring:SetScript("OnLeave", GameTooltip_Hide)
+
+	ring.track = makeCircle(ring, 0, 0)
+	ring.track:SetColorTexture(unpack(GOAL_TRACK_COLOR))
+
+	-- The progress is a Cooldown frame paused partway through its sweep,
+	-- which is how Blizzard draws its delve companion's experience ring
+	-- (CooldownFrame_SetDisplayAsPercentage). Reversed, as there, so the
+	-- swept part is the progress rather than what remains. The round mask
+	-- as its swipe texture makes the sweep round, as on Blizzard's gamepad
+	-- action buttons (ActionBarButton.lua).
+	ring.fill = CreateFrame("Cooldown", nil, ring)
+	ring.fill:SetAllPoints()
+	ring.fill:SetSwipeTexture(CIRCLE_MASK)
+	ring.fill:SetReverse(true)
+	ring.fill:SetDrawEdge(false)
+	ring.fill:SetDrawBling(false)
+	ring.fill:SetHideCountdownNumbers(true)
+
+	-- The center and symbol sit on a frame above the sweep, so the sweep
+	-- shows only around the edge.
+	local top = CreateFrame("Frame", nil, ring)
+	top:SetAllPoints()
+	top:SetFrameLevel(ring.fill:GetFrameLevel() + 1)
+	local center = makeCircle(top, 0, GOAL_EDGE)
+	center:SetColorTexture(unpack(GOAL_CENTER_COLOR))
+	local symbol = GOAL_SYMBOL[key]
+	if symbol.file then
+		-- An icon file is a full square picture, so it is cut round to the
+		-- ring's center, like the gem icons; otherwise its corners would
+		-- cover the ring's edge.
+		ring.icon = makeCircle(top, 1, GOAL_EDGE)
+		ring.icon:SetTexture(symbol.file)
+	else
+		-- An atlas symbol is a shape on a clear background and needs no mask.
+		ring.icon = top:CreateTexture(nil, "OVERLAY")
+		ring.icon:SetAtlas(symbol.atlas)
+		ring.icon:SetSize(GOAL_ICON, GOAL_ICON)
+		ring.icon:SetPoint("CENTER")
+	end
+	return ring
+end
+
+-- The three goal rings by goal key, created the first time they are drawn.
+local goalRings
+
+local function getGoalRings()
+	if not goalRings then
+		local row = CharacterStatsPane.ItemLevelFrame
+		goalRings = {
+			level   = makeGoalRing(row, "level"),
+			season  = makeGoalRing(row, "season"),
+			dungeon = makeGoalRing(row, "dungeon"),
+			raid    = makeGoalRing(row, "raid"),
+		}
+		-- The max level ring takes the season max's place; the two never
+		-- show together.
+		goalRings.level:SetPoint("LEFT", row, "LEFT", GOAL_INSET, 0)
+		goalRings.season:SetPoint("LEFT", row, "LEFT", GOAL_INSET, 0)
+		goalRings.raid:SetPoint("RIGHT", row, "RIGHT", -GOAL_INSET, 0)
+		goalRings.dungeon:SetPoint("RIGHT", goalRings.raid, "LEFT", -GOAL_GAP, 0)
+	end
+	return goalRings
+end
+
 local modern = {}
 
 -- Draws one slot's ring, its enchant and gem icons, and its durability bar
@@ -457,6 +625,40 @@ function modern.setDurabilityShown(pane, state)
 			bar:SetShown(current and current ~= -1)
 		else
 			bar:Hide()
+		end
+	end
+end
+
+-- Draws the goal rings (see Goals.lua). A goal fetchGoals leaves out, such
+-- as one whose requirement hasn't loaded, keeps its ring hidden.
+function modern.drawGoals()
+	local rings = getGoalRings()
+	for _, ring in pairs(rings) do
+		ring:Hide()
+	end
+	for _, goal in ipairs(ns.fetchGoals()) do
+		local ring = rings[goal.key]
+		local progress, met = ns.goalProgress(goal)
+		ring.goal = goal
+		if met then
+			-- A full ring: the track itself in the done color, no sweep.
+			ring.track:SetColorTexture(unpack(palette().done))
+			ring.fill:Hide()
+		else
+			ring.track:SetColorTexture(unpack(GOAL_TRACK_COLOR))
+			ring.fill:SetSwipeColor(unpack(GOAL_COLOR))
+			ring.fill:Show()
+			CooldownFrame_SetDisplayAsPercentage(ring.fill, progress)
+		end
+		ring:Show()
+	end
+end
+
+-- Hides the goal rings, if they have been created.
+function modern.hideGoals()
+	if goalRings then
+		for _, ring in pairs(goalRings) do
+			ring:Hide()
 		end
 	end
 end

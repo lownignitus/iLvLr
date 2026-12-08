@@ -13,6 +13,7 @@ ns.defaults = {
 	durability = true,
 	color      = true,
 	style      = "legacy", -- marker style: "legacy" (text) or "modern" (icons)
+	goals      = true,     -- Modern's goal rings in the Item Level row
 }
 
 -- Runs on ADDON_LOADED, when the client has just loaded iLvLrDB from this
@@ -54,6 +55,9 @@ function SlashCmdList.ILVLR(msg)
 	elseif msg == "color" or msg == "colour" then -- "colour" kept for existing users
 		ns.settings.color:SetValue(not ns.db.color)
 		printToggled("ilvl color", ns.db.color)
+	elseif msg == "goals" then
+		ns.settings.goals:SetValue(not ns.db.goals)
+		printToggled("Goal rings", ns.db.goals)
 	else
 		Settings.OpenToCategory(ns.optionsCategory:GetID())
 	end
